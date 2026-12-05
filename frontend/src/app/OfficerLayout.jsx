@@ -22,7 +22,7 @@ export function OfficerLayout() {
         <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-2 px-4 py-2">
           <span className="sm font-medium text-ink">{t('common.personaOfficer')}</span>
           <div className="flex items-center gap-2">
-            <NetworkChip onClick={() => pushToast({ kind: 'info', textBn: 'নেটওয়ার্ক অবস্থা ডিরেক্টর প্যানেল থেকে বদলানো যায়; অফলাইনে কাজ ফোনে সংরক্ষিত থাকে।' })} />
+            <NetworkChip onClick={() => pushToast({ kind: 'info', textBn: t('officer.networkExplain') })} />
             <span className="badge badge-brand" title={t('common.unsynced')}>{t('common.unsynced')} {toBnDigits(count)}</span>
           </div>
         </div>

@@ -14,12 +14,13 @@ import { dateISO, weekdayOfISO, formatDate, formatTime, formatNumber } from '@/l
 
 function CentreCard({ centre, today, lang }) {
   const { t } = useTranslation();
+  const bn = lang === 'bn';
   const summary = useCentreSummary(centre.id, 'phone');
   const meetingISO = `${today}T${centre.meetingTime}:00+06:00`;
   return (
     <Link to={`/officer/centre/${centre.id}`} className="card block p-4 hover:bg-brand-softer">
       <div className="flex items-center justify-between gap-2">
-        <p className="h6">{centre.nameBn}</p>
+        <p className="h6">{bn ? centre.nameBn : centre.nameEn}</p>
         <Badge tone="brand">{formatTime(meetingISO, lang)}</Badge>
       </div>
       <p className="sm mt-1 text-muted">
@@ -61,7 +62,7 @@ export function Today() {
         tag={<SampleTag />}
         actions={(
           <div className="flex items-center gap-2">
-            <NetworkChip onClick={() => pushToast({ kind: 'info', textBn: 'নেটওয়ার্ক অবস্থা ডিরেক্টর প্যানেল থেকে বদলানো যায়; অফলাইনে কাজ ফোনে সংরক্ষিত থাকে।' })} />
+            <NetworkChip onClick={() => pushToast({ kind: 'info', textBn: t('officer.networkToast') })} />
             <Badge tone="brand">{t('common.unsynced')} {formatNumber(unsynced, lang)}</Badge>
           </div>
         )}
@@ -70,7 +71,7 @@ export function Today() {
       <section className="mb-5">
         <h2 className="h5 mb-2">{t('officer.todayCentres')}</h2>
         {todaysCentres.length === 0 ? (
-          <Card className="p-4"><p className="sm text-muted">আজ কোনো কেন্দ্রের সভা নেই।</p></Card>
+          <Card className="p-4"><p className="sm text-muted">{t('officer.noMeetingToday')}</p></Card>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
             {todaysCentres.map((c) => <CentreCard key={c.id} centre={c} today={today} lang={lang} />)}
@@ -83,21 +84,21 @@ export function Today() {
           <h2 className="h6">{t('officer.visitPlanCard')}</h2>
           {plan ? (
             <>
-              <p className="sm mt-1 text-body">{plan.summaryBn}</p>
+              <p className="sm mt-1 text-body">{t(`officer.planSummary${plan.variant}`, { defaultValue: plan.summaryBn })}</p>
               <div className="mt-2">
                 {plan.status === 'approved' ? (
                   <Badge tone="success">{t('common.approved')}, {formatTime(plan.approvedAt, lang)}</Badge>
                 ) : (
-                  <Badge tone="neutral">খসড়া — আপনার অনুমোদনের অপেক্ষায়</Badge>
+                  <Badge tone="neutral">{t('officer.draftAwaitingApproval')}</Badge>
                 )}
               </div>
               <Button size="sm" variant="secondary" className="mt-3" onClick={() => navigate('/officer/plan')}>
-                পরিকল্পনা দেখুন
+                {t('officer.viewPlan')}
               </Button>
             </>
           ) : (
             <>
-              <p className="sm mt-1 text-muted">AI সহায়ক আজকের সফরের পরিকল্পনা তৈরি করবে — আপনি অনুমোদন করলে তবেই ব্যবহার হবে।</p>
+              <p className="sm mt-1 text-muted">{t('officer.planIntro')}</p>
               <Button size="sm" className="mt-3" onClick={() => navigate('/officer/plan')}>
                 {t('officer.makePlan')}
               </Button>
@@ -107,9 +108,9 @@ export function Today() {
 
         <Card className="p-4">
           <h2 className="h6">{t('officer.cashCard')}</h2>
-          <p className="sm mt-1 text-muted">দিনের নগদ টাকা মিলিয়ে দেখুন — অফলাইনেও কাজ করে।</p>
+          <p className="sm mt-1 text-muted">{t('officer.cashIntro')}</p>
           {cashReady ? (
-            <Badge tone="success" className="mt-2">সন্ধ্যা ৬টা — এখন খোলা</Badge>
+            <Badge tone="success" className="mt-2">{t('officer.cashOpenNow')}</Badge>
           ) : (
             <p className="xs mt-2 text-warning-strong">{t('officer.cashNote')}</p>
           )}

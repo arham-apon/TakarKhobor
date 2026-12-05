@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Link, useParams, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { usePassbook, useRepo } from '@/data/hooks';
-import { formatMoney, formatDate, formatDateTime, toBnDigits } from '@/lib/bn';
-import { weekStatusLabelBn } from '@/domain/ledger';
+import { usePassbook, useRepo, useLang } from '@/data/hooks';
+import { formatMoney, formatDate, formatDateTime, formatNumber } from '@/lib/bn';
+import { weekStatusLabel } from '@/domain/ledger';
 import { Card } from '@/components/Card';
 import { Button } from '@/components/Button';
 import { Alert } from '@/components/Alert';
@@ -13,8 +13,9 @@ import { Modal } from '@/components/Overlays';
 import { QrCode } from '@/components/Media';
 
 /**
- * Borrower-facing digital passbook (plan 6.1). Always Bangla, larger type,
- * every business digit Bangla. Never shows phone, risk band, flags or notes.
+ * Borrower-facing digital passbook (plan 6.1). Larger type; UI follows the
+ * header language while simulated receipt/SMS payloads stay Bangla.
+ * Never shows phone, risk band, flags or notes.
  */
 export function Passbook() {
   const { token } = useParams();
@@ -22,14 +23,15 @@ export function Passbook() {
   const data = usePassbook(token, hash);
   const repo = useRepo();
   const { t } = useTranslation();
+  const lang = useLang();
   const [qrValue, setQrValue] = useState('');
 
   if (!data) {
     return (
       <div className="body-lg py-12 text-center">
-        <p className="h3">পাসবইটি পাওয়া যায়নি</p>
-        <p className="mt-2 text-muted">লিঙ্কটি সম্ভবত ভুল বা পুরোনো। কোড দিয়ে আবার খুঁজে দেখুন।</p>
-        <Link to="/p" className="btn btn-primary mt-6">পাসবই খুঁজুন</Link>
+        <p className="h3">{t('borrower.notFoundTitle')}</p>
+        <p className="mt-2 text-muted">{t('borrower.notFoundBody')}</p>
+        <Link to="/p" className="btn btn-primary mt-6">{t('borrower.lookupTitle')}</Link>
       </div>
     );
   }
@@ -42,13 +44,13 @@ export function Passbook() {
   const lastUpdated = events.reduce((m, e) => (e.recordedAt > m ? e.recordedAt : m), events[0]?.recordedAt || '');
 
   const summary = [
-    { label: 'ঋণ', value: schedule.principal },
-    { label: 'সার্ভিস চার্জ', value: schedule.serviceCharge },
-    { label: 'মোট পরিশোধযোগ্য', value: schedule.totalPayable },
-    { label: 'মোট জমা', value: account.totalPaid },
-    { label: 'মোট বাকি', value: account.remaining },
-    ...(account.arrears > 0 ? [{ label: 'বকেয়া', value: account.arrears, danger: true }] : []),
-    { label: 'সঞ্চয়', value: account.savings },
+    { label: t('borrower.loan'), value: schedule.principal },
+    { label: t('borrower.serviceCharge'), value: schedule.serviceCharge },
+    { label: t('borrower.totalPayable'), value: schedule.totalPayable },
+    { label: t('borrower.totalPaid'), value: account.totalPaid },
+    { label: t('borrower.totalRemaining'), value: account.remaining },
+    ...(account.arrears > 0 ? [{ label: t('borrower.arrears'), value: account.arrears, danger: true }] : []),
+    { label: t('borrower.savings'), value: account.savings },
   ];
 
   const openQr = () => setQrValue(window.location.origin + repo.qrUrl(token));
@@ -56,33 +58,33 @@ export function Passbook() {
   return (
     <div className="body-lg space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="h3">টাকার খবর পাসবই</h1>
+        <h1 className="h3">{t('borrower.passbookTitle')}</h1>
         <SampleTag />
       </div>
 
       <Card className="p-5">
         <p className="h4">{borrower.nameBn}</p>
         <div className="mt-2 grid gap-1 text-body sm:grid-cols-2">
-          <p>অভিভাবক: {borrower.guardianBn}</p>
-          <p>কেন্দ্র: {centre.nameBn}</p>
-          <p>সদস্য নম্বর: {toBnDigits(borrower.memberNo)}</p>
-          <p>পাসবই কোড: {borrower.passbookCode}</p>
+          <p>{t('borrower.guardianLine', { name: borrower.guardianBn })}</p>
+          <p>{t('borrower.centreLine', { name: centre.nameBn })}</p>
+          <p>{t('borrower.memberNoLine', { no: formatNumber(borrower.memberNo, lang) })}</p>
+          <p>{t('borrower.passbookCodeLine', { code: borrower.passbookCode })}</p>
         </div>
       </Card>
 
       {snapshotInfo ? (
         <Alert tone="info">
-          {t('borrower.snapshotLine', { when: formatDateTime(snapshotInfo.when) })}
+          {t('borrower.snapshotLine', { when: formatDateTime(snapshotInfo.when, lang) })}
         </Alert>
       ) : null}
 
       <Card className="p-5">
-        <h2 className="h5 mb-2">হিসাবের সারাংশ</h2>
+        <h2 className="h5 mb-2">{t('borrower.summaryTitle')}</h2>
         <div>
           {summary.map((r) => (
             <div key={r.label} className="flex items-center justify-between gap-3 border-b border-hairline py-2 last:border-0">
               <span className="text-body">{r.label}</span>
-              <span className={`font-medium ${r.danger ? 'text-danger-strong' : 'text-ink'}`}>{formatMoney(r.value)}</span>
+              <span className={`font-medium ${r.danger ? 'text-danger-strong' : 'text-ink'}`}>{formatMoney(r.value, lang)}</span>
             </div>
           ))}
         </div>
@@ -91,24 +93,24 @@ export function Passbook() {
       <Card className="p-5">
         {account.nextDue ? (
           <p className="h5">
-            পরবর্তী কিস্তি: <span className="text-brand-strong">{formatMoney(account.nextDue.amount)}</span>, {formatDate(account.nextDue.date)}
+            {t('borrower.nextDue')}: <span className="text-brand-strong">{formatMoney(account.nextDue.amount, lang)}</span>, {formatDate(account.nextDue.date, lang)}
           </p>
         ) : (
-          <p className="h5 text-success-strong">পরবর্তী কিস্তি: নেই — সব কিস্তি পরিশোধিত</p>
+          <p className="h5 text-success-strong">{t('borrower.nextDue')}: {t('borrower.nextDueNone')}</p>
         )}
       </Card>
 
       <Card className="p-5">
-        <h2 className="h5 mb-3">লেনদেনের ইতিহাস</h2>
+        <h2 className="h5 mb-3">{t('borrower.history')}</h2>
         <div className="overflow-x-auto">
           <table className="tbl" style={{ fontSize: 16 }}>
             <thead>
               <tr>
-                <th>সপ্তাহ</th>
-                <th>তারিখ</th>
-                <th>কিস্তি</th>
-                <th>জমা</th>
-                <th>অবস্থা</th>
+                <th>{t('borrower.colWeek')}</th>
+                <th>{t('borrower.colDate')}</th>
+                <th>{t('borrower.colDue')}</th>
+                <th>{t('borrower.colPaid')}</th>
+                <th>{t('borrower.colStatus')}</th>
               </tr>
             </thead>
             <tbody>
@@ -122,19 +124,19 @@ export function Passbook() {
                   : null;
                 return (
                   <tr key={w.week}>
-                    <td>{toBnDigits(w.week)}</td>
-                    <td>{formatDate(w.date, 'bn', { withWeekday: false })}</td>
-                    <td>{formatMoney(w.due)}</td>
+                    <td>{formatNumber(w.week, lang)}</td>
+                    <td>{formatDate(w.date, lang, { withWeekday: false })}</td>
+                    <td>{formatMoney(w.due, lang)}</td>
                     <td>
                       {original ? (
                         <span className="inline-flex flex-wrap items-center gap-1">
-                          <s className="text-muted">{formatMoney(original.amount)}</s>
-                          <span className="font-medium text-ink">{formatMoney(replacement ? replacement.amount : w.paid)}</span>
-                          <span className="badge badge-warning">সংশোধিত</span>
+                          <s className="text-muted">{formatMoney(original.amount, lang)}</s>
+                          <span className="font-medium text-ink">{formatMoney(replacement ? replacement.amount : w.paid, lang)}</span>
+                          <span className="badge badge-warning">{t('borrower.corrected')}</span>
                         </span>
-                      ) : formatMoney(w.paid)}
+                      ) : formatMoney(w.paid, lang)}
                     </td>
-                    <td><StatusChip status={w.status} label={weekStatusLabelBn(w.status)} /></td>
+                    <td><StatusChip status={w.status} label={weekStatusLabel(w.status, lang)} /></td>
                   </tr>
                 );
               })}
@@ -145,43 +147,43 @@ export function Passbook() {
 
       <Card className="p-5">
         <details>
-          <summary className="h5 cursor-pointer">সঞ্চয়ের ইতিহাস</summary>
+          <summary className="h5 cursor-pointer">{t('borrower.savingsHistory')}</summary>
           <div className="mt-3">
             {savings.length ? (
               <table className="tbl" style={{ fontSize: 16 }}>
                 <thead>
-                  <tr><th>তারিখ</th><th>জমা</th></tr>
+                  <tr><th>{t('borrower.colDate')}</th><th>{t('borrower.colPaid')}</th></tr>
                 </thead>
                 <tbody>
                   {savings.map((e) => (
                     <tr key={e.id}>
-                      <td>{formatDate(e.recordedAt, 'bn', { withWeekday: false })}</td>
-                      <td>{formatMoney(e.amount)}</td>
+                      <td>{formatDate(e.recordedAt, lang, { withWeekday: false })}</td>
+                      <td>{formatMoney(e.amount, lang)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             ) : (
-              <p className="text-muted">এখনো কোনো সঞ্চয় জমা হয়নি।</p>
+              <p className="text-muted">{t('borrower.noSavings')}</p>
             )}
           </div>
         </details>
       </Card>
 
       <div className="flex flex-wrap gap-3">
-        <Button variant="secondary" onClick={openQr}>QR দেখান</Button>
-        <Link to={`/p/${token}/print`} className="btn btn-primary">প্রিন্ট করুন</Link>
+        <Button variant="secondary" onClick={openQr}>{t('borrower.showQr')}</Button>
+        <Link to={`/p/${token}/print`} className="btn btn-primary">{t('borrower.print')}</Link>
       </div>
 
       <div className="hairline-t pt-4 text-muted">
-        <p>সর্বশেষ হালনাগাদ: {lastUpdated ? formatDateTime(lastUpdated) : '—'}</p>
+        <p>{t('borrower.lastUpdated')}: {lastUpdated ? formatDateTime(lastUpdated, lang) : '—'}</p>
       </div>
 
-      <Modal open={Boolean(qrValue)} onClose={() => setQrValue('')} title="QR কোড">
+      <Modal open={Boolean(qrValue)} onClose={() => setQrValue('')} title={t('borrower.qrTitle')}>
         <div className="flex flex-col items-center gap-3">
           <QrCode value={qrValue} size={180} />
           <p className="xs break-all text-center text-muted">{qrValue}</p>
-          <p className="sm text-center text-muted">অন্য ফোনে স্ক্যান করলে আজকের জমাসহ পাসবই খুলবে।</p>
+          <p className="sm text-center text-muted">{t('borrower.qrHint')}</p>
         </div>
       </Modal>
     </div>

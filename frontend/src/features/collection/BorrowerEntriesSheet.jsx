@@ -6,27 +6,16 @@ import { EmptyState } from '@/components/Display';
 import { useRepo, useQueue, useDemoNow, useLang } from '@/data/hooks';
 import { formatMoney, formatTime, dateISO } from '@/lib/bn';
 
-const TYPE_LABEL_BN = {
-  instalment_payment: 'কিস্তি',
-  short_payment: 'আংশিক',
-  missed_marker: 'দেয়নি',
-  advance_payment: 'অগ্রিম',
-  savings_deposit: 'সঞ্চয়',
-  correction_offset: 'সংশোধন',
-};
-
-export function entryTypeLabelBn(type) {
-  return TYPE_LABEL_BN[type] || type;
-}
-
 /**
- * Today's queue items for one borrower (plan 5.1 step 4). "বাতিল" (undo) is
- * offered only while the item is still `saved` on the phone — once it leaves
- * the phone, corrections belong to the manager.
+ * Today's queue items for one borrower (plan 5.1 step 4). Undo is offered
+ * only while the item is still `saved` on the phone — once it leaves the
+ * phone, corrections belong to the manager. Entry-type labels come from
+ * t('officer.type_<event type>').
  */
 export function BorrowerEntriesSheet({ open, onClose, borrower }) {
   const { t } = useTranslation();
   const lang = useLang();
+  const bn = lang === 'bn';
   const repo = useRepo();
   const queue = useQueue('rina');
   const now = useDemoNow();
@@ -36,11 +25,17 @@ export function BorrowerEntriesSheet({ open, onClose, borrower }) {
     : [];
 
   return (
-    <Sheet open={open} onClose={onClose} title={borrower ? `${borrower.nameBn} — আজকের এন্ট্রি` : 'আজকের এন্ট্রি'}>
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title={borrower
+        ? t('officer.todaysEntriesTitle', { name: bn ? borrower.nameBn : borrower.nameEn })
+        : t('officer.todaysEntries')}
+    >
       {items.length === 0 ? (
         <EmptyState
-          title="আজকের এন্ট্রি নেই"
-          body="এই সদস্যের জন্য আজ ফোনে কোনো এন্ট্রি সংরক্ষিত নেই।"
+          title={t('officer.noEntriesToday')}
+          body={t('officer.noEntriesTodayBody')}
         />
       ) : (
         <ul className="space-y-3">
@@ -48,7 +43,7 @@ export function BorrowerEntriesSheet({ open, onClose, borrower }) {
             <li key={q.id} className="card flex items-center justify-between gap-3 p-3">
               <div className="min-w-0">
                 <p className="sm font-medium text-ink">
-                  {entryTypeLabelBn(q.event.type)}
+                  {t(`officer.type_${q.event.type}`, { defaultValue: q.event.type })}
                   {' · '}
                   {q.event.type === 'missed_marker' ? '—' : formatMoney(q.event.amount, lang)}
                 </p>
@@ -64,7 +59,7 @@ export function BorrowerEntriesSheet({ open, onClose, borrower }) {
           ))}
         </ul>
       )}
-      <p className="xs mt-3 text-muted">বাতিল শুধু ফোনে সংরক্ষিত অবস্থায় সম্ভব; পাঠানো হয়ে গেলে ম্যানেজার সংশোধন করবেন।</p>
+      <p className="xs mt-3 text-muted">{t('officer.undoHint')}</p>
     </Sheet>
   );
 }

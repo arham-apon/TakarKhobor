@@ -14,7 +14,6 @@ import {
 import { useStore } from '@/store';
 import { DENOMINATIONS, countTotal, emptyCounts } from '@/domain/cash';
 import { dateISO, formatMoney, formatNumber, formatTime, toAsciiDigits } from '@/lib/bn';
-import { entryTypeLabelBn } from '@/features/collection/BorrowerEntriesSheet';
 
 const CASH_TYPES = ['instalment_payment', 'short_payment', 'advance_payment', 'savings_deposit'];
 
@@ -22,6 +21,7 @@ const CASH_TYPES = ['instalment_payment', 'short_payment', 'advance_payment', 's
 export function CashScreen() {
   const { t } = useTranslation();
   const lang = useLang();
+  const bn = lang === 'bn';
   const repo = useRepo();
   const navigate = useNavigate();
   const rev = useRev();
@@ -43,7 +43,7 @@ export function CashScreen() {
 
   const save = () => {
     repo.saveCash({ counts, coins: Number(coins) || 0 });
-    pushToast({ kind: 'success', textBn: 'ক্যাশ রেকর্ড ফোনে সংরক্ষিত — সিঙ্কের পর সার্ভারে যাবে' });
+    pushToast({ kind: 'success', textBn: t('officer.cashSavedToast') });
   };
 
   const fill = () => {
@@ -56,7 +56,7 @@ export function CashScreen() {
     <div>
       <PageHeader
         title={t('nav.cash')}
-        sub="দিনের নগদ টাকা গুনে মিলিয়ে দেখুন — অফলাইনেও কাজ করে"
+        sub={t('officer.cashSub')}
         tag={<SampleTag />}
         actions={directorOpen ? (
           <Button size="sm" variant="secondary" onClick={fill}>{t('director.fillCash')}</Button>
@@ -65,7 +65,7 @@ export function CashScreen() {
 
       <Card className="p-4">
         <div className="flex items-center justify-between gap-3">
-          <p className="sm text-muted">প্রত্যাশিত (ফোনের হিসাব)</p>
+          <p className="sm text-muted">{t('officer.expectedPhone')}</p>
           <p className="h5">{formatMoney(expected, lang)}</p>
         </div>
         <div className="mt-3">
@@ -77,11 +77,11 @@ export function CashScreen() {
             </div>
           ))}
           <div className="hairline-t mt-1 pt-3">
-            <Field label="খুচরা (কয়েন ও ছোট নোট)">
+            <Field label={t('officer.coinsLabel')}>
               <Input
                 inputMode="numeric"
                 value={coins}
-                placeholder="০"
+                placeholder={formatNumber(0, lang)}
                 onChange={(e) => setCoins(toAsciiDigits(e.target.value).replace(/\D/g, ''))}
               />
             </Field>
@@ -108,9 +108,9 @@ export function CashScreen() {
 
       {variance < 0 ? (
         <Card className="mt-4 p-4">
-          <h2 className="h6">আজকের এন্ট্রি — মিলিয়ে দেখুন</h2>
+          <h2 className="h6">{t('officer.reconcileTitle')}</h2>
           {todays.length === 0 ? (
-            <p className="xs mt-1 text-muted">আজ কোনো নগদ এন্ট্রি নেই।</p>
+            <p className="xs mt-1 text-muted">{t('officer.noCashEntries')}</p>
           ) : (
             <ul className="mt-2 space-y-2">
               {todays.map((q) => {
@@ -118,9 +118,9 @@ export function CashScreen() {
                 return (
                   <li key={q.id} className="card flex items-center justify-between gap-3 p-3">
                     <div className="min-w-0">
-                      <p className="sm truncate font-medium text-ink">{b ? b.nameBn : q.event.borrowerId}</p>
+                      <p className="sm truncate font-medium text-ink">{b ? (bn ? b.nameBn : b.nameEn) : q.event.borrowerId}</p>
                       <p className="xs text-muted">
-                        {entryTypeLabelBn(q.event.type)} · {formatMoney(q.event.amount, lang)} · {formatTime(q.event.recordedAt, lang)}
+                        {t(`officer.type_${q.event.type}`, { defaultValue: q.event.type })} · {formatMoney(q.event.amount, lang)} · {formatTime(q.event.recordedAt, lang)}
                       </p>
                     </div>
                     <SyncLight state={q.state} />
@@ -135,7 +135,7 @@ export function CashScreen() {
       {variance > 0 ? (
         <div className="mt-4">
           <Button variant="secondary" onClick={() => navigate('/officer/centre/c-01')}>
-            একটি জমা যোগ করুন
+            {t('officer.addPayment')}
           </Button>
         </div>
       ) : null}
@@ -146,14 +146,14 @@ export function CashScreen() {
 
       {cashQueue.length > 0 ? (
         <Card className="mt-4 p-4">
-          <h2 className="h6">সংরক্ষিত ক্যাশ রেকর্ড</h2>
+          <h2 className="h6">{t('officer.savedCashRecords')}</h2>
           <ul className="mt-2 space-y-2">
             {cashQueue.map((c) => (
               <li key={c.id} className="card flex items-center justify-between gap-3 p-3">
                 <div className="min-w-0">
                   <p className="sm font-medium text-ink">{formatMoney(c.counted, lang)}</p>
                   <p className="xs text-muted">
-                    প্রত্যাশিত {formatMoney(c.expectedPhone, lang)} · {formatTime(c.createdAt, lang)}
+                    {t('officer.expectedLine', { amount: formatMoney(c.expectedPhone, lang) })} · {formatTime(c.createdAt, lang)}
                   </p>
                 </div>
                 <SyncLight state={c.state} />

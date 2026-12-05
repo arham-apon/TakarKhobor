@@ -9,18 +9,33 @@ import { Keypad } from '@/components/Keypad';
 import { useRepo, useLang } from '@/data/hooks';
 import { useStore } from '@/store';
 import { classifyAmount } from '@/domain/ledger';
-import { formatMoney, formatNumber, toBnDigits, toAsciiDigits } from '@/lib/bn';
+import { formatMoney, formatNumber, toAsciiDigits } from '@/lib/bn';
 
 const SAVINGS_CHIPS = [10, 20, 50, 100];
+
+// Repo/domain errors arrive as Bangla strings (data we must not modify).
+// Map the known ones to dictionary keys so English mode translates them;
+// unknown errors fall back to the original text. The Bangla strings below
+// are lookup keys only — never rendered directly.
+const REPO_ERROR_KEYS = {
+  'এক সপ্তাহের বেশি অগ্রিম নেওয়া যায় না': 'officer.blockAdvance',
+};
+
+export function repoErrorText(error, t) {
+  const key = REPO_ERROR_KEYS[error];
+  return key ? t(key) : error;
+}
 
 /**
  * Partial / custom amount sheet (plan 5.1 step 5). Classification and blocking
  * come from the real domain rule (classifyAmount); 0 and advance need a second
- * confirm, blocked amounts disable confirm and show the Bangla reason.
+ * confirm, blocked amounts disable confirm and show the translated reason.
  */
 export function KeypadSheet({ open, onClose, borrower, due, arrears, weekly, onConfirm }) {
   const { t } = useTranslation();
   const lang = useLang();
+  const bn = lang === 'bn';
+  const name = bn ? borrower.nameBn : borrower.nameEn;
   const [value, setValue] = useState('');
   const [savings, setSavings] = useState(0);
   const [customSavings, setCustomSavings] = useState('');
@@ -52,7 +67,7 @@ export function KeypadSheet({ open, onClose, borrower, due, arrears, weekly, onC
   };
 
   return (
-    <Sheet open={open} onClose={onClose} title={`${borrower.nameBn} — পরিমাণ`}>
+    <Sheet open={open} onClose={onClose} title={t('officer.amountTitle', { name })}>
       <div className="mb-3 grid grid-cols-3 gap-2 text-center">
         <div className="card p-2">
           <p className="xs text-muted">{t('common.due')}</p>
@@ -63,7 +78,7 @@ export function KeypadSheet({ open, onClose, borrower, due, arrears, weekly, onC
           <p className="sm font-medium text-ink">{formatMoney(arrears, lang)}</p>
         </div>
         <div className="card p-2">
-          <p className="xs text-muted">মোট নেওয়া যাবে</p>
+          <p className="xs text-muted">{t('officer.totalCollectable')}</p>
           <p className="sm font-medium text-ink">{formatMoney(totalCollectable, lang)}</p>
         </div>
       </div>
@@ -74,7 +89,7 @@ export function KeypadSheet({ open, onClose, borrower, due, arrears, weekly, onC
         {t('officer.willRemain', { amount: formatNumber(remain, lang) })}
       </p>
       {value !== '' && !cls.blocked ? (
-        <p className="xs mt-1 text-muted">{cls.labelBn}{cls.confirmNeeded ? ' — নিশ্চিত করতে হবে' : ''}</p>
+        <p className="xs mt-1 text-muted">{t(`officer.class_${cls.kind}`)}{cls.confirmNeeded ? t('officer.needsConfirm') : ''}</p>
       ) : null}
 
       <div className="mt-3">
@@ -86,29 +101,29 @@ export function KeypadSheet({ open, onClose, borrower, due, arrears, weekly, onC
               active={!customSavings && savings === c}
               onClick={() => { setSavings(c); setCustomSavings(''); }}
             >
-              {toBnDigits(c)}
+              {formatNumber(c, lang)}
             </Chip>
           ))}
           <Input
             className="w-28"
             style={{ height: 34 }}
             inputMode="numeric"
-            placeholder="অন্য পরিমাণ"
-            aria-label="সঞ্চয়ের পরিমাণ"
+            placeholder={t('officer.otherAmount')}
+            aria-label={t('officer.savingsAmount')}
             value={customSavings}
             onChange={(e) => setCustomSavings(toAsciiDigits(e.target.value).replace(/\D/g, ''))}
           />
         </div>
       </div>
 
-      {cls.blocked ? <Alert tone="danger" className="mt-3">{cls.blockReasonBn}</Alert> : null}
-      {error ? <Alert tone="danger" className="mt-3">{error}</Alert> : null}
+      {cls.blocked ? <Alert tone="danger" className="mt-3">{t('officer.blockAdvance')}</Alert> : null}
+      {error ? <Alert tone="danger" className="mt-3">{repoErrorText(error, t)}</Alert> : null}
       {ask && !cls.blocked ? (
         <Alert tone="warning" className="mt-3">
           <p className="sm">
             {cls.kind === 'missed'
-              ? `${borrower.nameBn} — দেয়নি হিসেবে চিহ্নিত করবেন?`
-              : `অগ্রিম জমা ${formatMoney(amount, lang)} — নিশ্চিত করবেন?`}
+              ? t('officer.confirmMissedQuestion', { name })
+              : t('officer.confirmAdvanceQuestion', { amount: formatMoney(amount, lang) })}
           </p>
           <div className="mt-2 flex gap-2">
             <Button size="sm" onClick={doConfirm}>{t('common.confirm')}</Button>
@@ -119,11 +134,11 @@ export function KeypadSheet({ open, onClose, borrower, due, arrears, weekly, onC
 
       <div className="mt-4 flex gap-2">
         <Button block disabled={value === '' || cls.blocked} onClick={confirmClick}>
-          {cls.confirmNeeded && value !== '' ? `${cls.labelBn} — ${t('common.confirm')}` : t('common.confirm')}
+          {cls.confirmNeeded && value !== '' ? `${t(`officer.class_${cls.kind}`)} — ${t('common.confirm')}` : t('common.confirm')}
         </Button>
         <Button variant="outline" onClick={onClose}>{t('common.cancel')}</Button>
       </div>
-      <p className="xs mt-2 text-muted">সময় মাপা হচ্ছে: প্রথম স্পর্শ থেকে নিশ্চিত করা পর্যন্ত (ডেমো KPI)।</p>
+      <p className="xs mt-2 text-muted">{t('officer.timingHint')}</p>
     </Sheet>
   );
 }
@@ -132,6 +147,8 @@ export function KeypadSheet({ open, onClose, borrower, due, arrears, weekly, onC
 export function SavingsSheet({ open, onClose, borrower }) {
   const { t } = useTranslation();
   const lang = useLang();
+  const bn = lang === 'bn';
+  const name = bn ? borrower.nameBn : borrower.nameEn;
   const repo = useRepo();
   const pushToast = useStore((s) => s.pushToast);
   const [amount, setAmount] = useState(0);
@@ -142,30 +159,30 @@ export function SavingsSheet({ open, onClose, borrower }) {
     if (!effective) return;
     const item = repo.addSavings(borrower.id, effective, 'tap');
     if (item) {
-      pushToast({ kind: 'success', textBn: `${borrower.nameBn} — ${formatMoney(effective, lang)} সঞ্চয় জমা হয়েছে` });
+      pushToast({ kind: 'success', textBn: t('officer.savingsRecorded', { name, amount: formatMoney(effective, lang) }) });
     }
     onClose();
   };
 
   return (
-    <Sheet open={open} onClose={onClose} title={`${borrower.nameBn} — ${t('common.savings')}`}>
+    <Sheet open={open} onClose={onClose} title={`${name} — ${t('common.savings')}`}>
       <div className="flex flex-wrap items-center gap-1.5">
         {SAVINGS_CHIPS.map((c) => (
           <Chip key={c} active={!custom && amount === c} onClick={() => { setAmount(c); setCustom(''); }}>
-            {toBnDigits(c)}
+            {formatNumber(c, lang)}
           </Chip>
         ))}
         <Input
           className="w-28"
           style={{ height: 34 }}
           inputMode="numeric"
-          placeholder="অন্য পরিমাণ"
-          aria-label="সঞ্চয়ের পরিমাণ"
+          placeholder={t('officer.otherAmount')}
+          aria-label={t('officer.savingsAmount')}
           value={custom}
           onChange={(e) => setCustom(toAsciiDigits(e.target.value).replace(/\D/g, ''))}
         />
       </div>
-      <p className="xs mt-2 text-muted">সঞ্চয় ঋণের হিসাব বদলায় না — আলাদা এন্ট্রি হিসেবে জমা হয়।</p>
+      <p className="xs mt-2 text-muted">{t('officer.savingsHint')}</p>
       <div className="mt-4 flex gap-2">
         <Button block disabled={!effective} onClick={save}>{t('common.save')}</Button>
         <Button variant="outline" onClick={onClose}>{t('common.cancel')}</Button>

@@ -8,11 +8,13 @@ import { Badge } from '@/components/Badge';
 import { Alert } from '@/components/Alert';
 import { Toggle, Checkbox } from '@/components/Controls';
 import { SampleTag } from '@/components/Labels';
-import { useCentres, useDisasterEvents, useDisasterCentreIds, usePauses, useRiskList, useBorrowers, useRepo } from '@/data/hooks';
-import { formatDateTime, toBnDigits } from '@/lib/bn';
+import { useCentres, useDisasterEvents, useDisasterCentreIds, usePauses, useRiskList, useBorrowers, useRepo, useLang } from '@/data/hooks';
+import { formatDateTime, formatNumber, toAsciiDigits } from '@/lib/bn';
 
 export function DisasterScreen() {
   const { t } = useTranslation();
+  const lang = useLang();
+  const bn = lang === 'bn';
   const repo = useRepo();
   const centres = useCentres();
   const events = useDisasterEvents();
@@ -41,7 +43,7 @@ export function DisasterScreen() {
     <div>
       <PageHeader
         title={t('manager.disasterTitle')}
-        sub="সতর্কতা চালু হলে ব্যানার, ঝুঁকি, প্ল্যান ও রিমাইন্ডারের টোন বদলে যায়।"
+        sub={t('manager.disasterSub')}
         tag={<SampleTag />}
         actions={
           <>
@@ -52,7 +54,7 @@ export function DisasterScreen() {
           </>
         }
       />
-      <Alert tone="warning" className="mb-4">{t('manager.simulatedWarning')} — সিমুলেটেড ফিড: যমুনা — সিরাজগঞ্জ, বিপদসীমার ৪৫ সেমি উপরে → কেন্দ্র ০২।</Alert>
+      <Alert tone="warning" className="mb-4">{t('manager.simulatedWarning')} — {t('manager.feedAlertBody')}</Alert>
 
       <div className="grid gap-4 sm:grid-cols-2">
         {centres.map((c) => {
@@ -62,21 +64,21 @@ export function DisasterScreen() {
             <Card key={c.id} className="p-4">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <p className="h6">কেন্দ্র {c.numberBn} · {c.nameBn}</p>
-                  <p className="xs text-muted">{c.floodProne ? 'বন্যাপ্রবণ চর এলাকা' : 'সাধারণ এলাকা'}</p>
+                  <p className="h6">{t('common.centre')} {bn ? c.numberBn : toAsciiDigits(c.numberBn)} · {bn ? c.nameBn : c.nameEn}</p>
+                  <p className="xs text-muted">{c.floodProne ? t('manager.floodProneArea') : t('manager.normalArea')}</p>
                 </div>
-                {ev ? <Badge tone="danger">দুর্যোগ চালু</Badge> : <Badge tone="neutral">স্বাভাবিক</Badge>}
+                {ev ? <Badge tone="danger">{t('manager.disasterOn')}</Badge> : <Badge tone="neutral">{t('manager.normal')}</Badge>}
               </div>
               <div className="mt-3">
                 <Toggle
                   checked={Boolean(ev)}
                   onChange={(on) => toggle(c.id, on)}
                   disabled={!isFeedTarget}
-                  label="দুর্যোগ মোড"
-                  description={isFeedTarget ? 'সিমুলেটেড ফিড এই কেন্দ্রে ম্যাপ করা' : 'সিমুলেটেড ফিড শুধু কেন্দ্র ০২-এ ম্যাপ করা'}
+                  label={t('manager.disasterMode')}
+                  description={isFeedTarget ? t('manager.feedMappedHere') : t('manager.feedMappedOnly02')}
                 />
               </div>
-              {ev ? <p className="xs mt-2 text-warning-strong">{ev.feedTextBn} · {formatDateTime(ev.startedAt)}</p> : null}
+              {ev ? <p className="xs mt-2 text-warning-strong">{bn ? ev.feedTextBn : t('manager.feedJamuna')} · {formatDateTime(ev.startedAt, lang)}</p> : null}
             </Card>
           );
         })}
@@ -85,7 +87,7 @@ export function DisasterScreen() {
       {active.length ? (
         <Card className="mt-4 p-4">
           <h3 className="h5 mb-2">{t('manager.pauses')}</h3>
-          <p className="sm mb-3 text-muted">দুর্যোগ কেন্দ্রের সদস্যদের কিস্তি বিরতি প্রস্তাব: ২ সপ্তাহ; সহায়তা ব্যান্ডে ৪ সপ্তাহ।</p>
+          <p className="sm mb-3 text-muted">{t('manager.pauseProposal')}</p>
           <div className="grid gap-2 sm:grid-cols-2">
             {disasterBorrowers.map((b) => {
               const weeks = bandOf(b.id) === 'support' ? 4 : 2;
@@ -96,9 +98,9 @@ export function DisasterScreen() {
                     checked={selected.includes(b.id)}
                     disabled={already}
                     onChange={(on) => setSelected((s) => (on ? [...s, b.id] : s.filter((x) => x !== b.id)))}
-                    label={`${b.nameBn} (${toBnDigits(weeks)} সপ্তাহ)`}
+                    label={`${bn ? b.nameBn : b.nameEn} (${formatNumber(weeks, lang)} ${t('manager.weeksUnit')})`}
                   />
-                  {already ? <Badge tone="teal">অনুমোদিত</Badge> : null}
+                  {already ? <Badge tone="teal">{t('common.approved')}</Badge> : null}
                 </div>
               );
             })}
@@ -109,13 +111,17 @@ export function DisasterScreen() {
 
       {pauses.length ? (
         <Card className="mt-4 p-4">
-          <h3 className="h5 mb-2">অনুমোদিত বিরতি</h3>
+          <h3 className="h5 mb-2">{t('manager.approvedPauses')}</h3>
           <ul className="sm space-y-1 text-body">
-            {pauses.map((p) => (
-              <li key={p.id}>
-                {repo.borrower(p.borrowerId)?.nameBn} — {toBnDigits(p.weeksCount)} সপ্তাহ (সপ্তাহ {p.weeks.map((w) => toBnDigits(w)).join(', ')}) · {formatDateTime(p.approvedAt)}
-              </li>
-            ))}
+            {pauses.map((p) => {
+              const pb = repo.borrower(p.borrowerId);
+              const pname = pb ? (bn ? pb.nameBn : pb.nameEn) : p.borrowerId;
+              return (
+                <li key={p.id}>
+                  {pname} — {formatNumber(p.weeksCount, lang)} {t('manager.weeksUnit')} ({t('manager.pauseWeeks', { list: p.weeks.map((w) => formatNumber(w, lang)).join(', ') })}) · {formatDateTime(p.approvedAt, lang)}
+                </li>
+              );
+            })}
           </ul>
         </Card>
       ) : null}

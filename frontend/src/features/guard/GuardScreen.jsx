@@ -10,11 +10,22 @@ import { Field, Input } from '@/components/Fields';
 import { Alert } from '@/components/Alert';
 import { useFlags, useReference, useLang, useRepo } from '@/data/hooks';
 import { useStore } from '@/store';
-import { formatMoney, formatNumber, formatDateTime, toBnDigits, toAsciiDigits } from '@/lib/bn';
+import { formatMoney, formatNumber, formatDateTime, toAsciiDigits } from '@/lib/bn';
 import { dueForWeek } from '@/domain/schedule';
 import { firstName } from '@/domain/normalize';
 
 const TYPO_RULE = 'R2_AMOUNT_OUT_OF_BOUNDS';
+
+/** Scripted Bangla clock text ("রাত ১১:৪০") → English 12-hour time for en mode. */
+function enTime(timeBn) {
+  const m = toAsciiDigits(timeBn).match(/^(সকাল|দুপুর|বিকাল|সন্ধ্যা|রাত)\s+(\d{1,2}):(\d{2})$/);
+  if (!m) return timeBn;
+  const hour = Number(m[2]);
+  const ampm = m[1] === 'সকাল' ? 'AM'
+    : m[1] === 'রাত' ? (hour >= 7 && hour <= 11 ? 'PM' : 'AM')
+      : 'PM';
+  return `${hour}:${m[3]} ${ampm}`;
+}
 
 export function GuardScreen() {
   const { t } = useTranslation();
@@ -69,9 +80,9 @@ export function GuardScreen() {
     const ok = repo.correctFlag(correcting.id, Number(amountStr), note.trim());
     if (ok) {
       setCorrecting(null);
-      pushToast({ kind: 'success', textBn: bn ? 'সংশোধন যোগ হয়েছে — ইতিহাস অক্ষত' : 'Correction appended — history intact' });
+      pushToast({ kind: 'success', textBn: t('manager.correctionToast') });
     } else {
-      setError(bn ? 'সংশোধন করা যায়নি।' : 'Could not correct this entry.');
+      setError(t('manager.correctFailed'));
     }
   };
 
@@ -94,12 +105,10 @@ export function GuardScreen() {
       <PageHeader title={t('manager.guardTitle')} tag={<SampleTag />} />
 
       <Alert tone="info">
-        {bn
-          ? 'নিয়ম ফ্ল্যাগ আসল লজিক থেকে (সিঙ্কে ও ইতিহাসে চলে); মডেল ফ্ল্যাগ পূর্বলিখিত ডেমো।'
-          : 'Rule flags come from real logic (run at sync and over history); model flags are a pre-written demo.'}
+        {t('manager.guardExplain')}
         {modelFlags.length === 0 ? (
           <span className="xs mt-1 block">
-            {bn ? 'মডেল ফ্ল্যাগ দেখতে ডিরেক্টরে "রাতের এন্ট্রি দেখান" চাপুন।' : 'Open the Director and press “Reveal night entries” to see model flags.'}
+            {t('manager.revealNightHint')}
           </span>
         ) : null}
       </Alert>
@@ -107,8 +116,8 @@ export function GuardScreen() {
       {flags.length === 0 ? (
         <div className="mt-3">
           <EmptyState
-            title={bn ? 'কোনো ফ্ল্যাগ নেই' : 'No flags'}
-            body={bn ? 'সিঙ্কের সময় নিয়ম ভাঙলে এন্ট্রি এখানে দেখা যাবে।' : 'Entries that break a rule at sync will appear here.'}
+            title={t('manager.noFlags')}
+            body={t('manager.noFlagsBody')}
           />
         </div>
       ) : null}
@@ -124,17 +133,17 @@ export function GuardScreen() {
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="h6">{borrowerName(f.borrowerId)}</h3>
-                    {centre ? <Badge tone="outline">{centre.numberBn}</Badge> : null}
+                    {centre ? <Badge tone="outline">{bn ? centre.numberBn : toAsciiDigits(centre.numberBn)}</Badge> : null}
                     <Badge tone="neutral">{t('manager.ruleLayer')}</Badge>
                     {f.status === 'corrected' ? <Badge tone="success">{t('borrower.corrected')}</Badge> : null}
-                    {f.status === 'dismissed' ? <Badge tone="neutral">{bn ? 'বাতিল' : 'Dismissed'}</Badge> : null}
+                    {f.status === 'dismissed' ? <Badge tone="neutral">{t('manager.dismissed')}</Badge> : null}
                   </div>
                   <p className="xs mt-1 text-muted">
                     {t('common.week')} {formatNumber(f.week, lang)} · {formatMoney(f.amount, lang)} ·{' '}
                     {officerName(f.officerId)} · {formatDateTime(f.createdAt, lang)}
                   </p>
                   <p className="sm mt-1 text-body">{bn ? f.reasonBn : (f.reasonEn || f.reasonBn)}</p>
-                  {f.note ? <p className="xs mt-1 text-muted">{bn ? 'নোট' : 'Note'}: {f.note}</p> : null}
+                  {f.note ? <p className="xs mt-1 text-muted">{t('manager.noteLabel')}: {f.note}</p> : null}
                 </div>
                 <div className="flex shrink-0 gap-2">
                   <Button size="sm" variant="secondary" disabled={done} onClick={() => repo.dismissFlag(f.id)}>
@@ -156,7 +165,7 @@ export function GuardScreen() {
           const burst = list.find((f) => f.count > 0);
           const name = officerName(officerId);
           const header = burst
-            ? `${firstName(name)} — ${bn ? toBnDigits(burst.count) : burst.count}${bn ? 'টি এন্ট্রি' : ' entries'}, ${burst.timeBn}`
+            ? `${firstName(name)} — ${t('manager.burstEntries', { count: formatNumber(burst.count, lang) })}, ${bn ? burst.timeBn : enTime(burst.timeBn)}`
             : name;
           return (
             <Card key={officerId} className="p-4">
@@ -171,7 +180,7 @@ export function GuardScreen() {
                     <li key={f.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                       <div className="min-w-0">
                         <p className="sm text-body">{bn ? f.reasonBn : (f.reasonEn || f.reasonBn)}</p>
-                        {dismissed ? <Badge tone="neutral" className="mt-1">{bn ? 'বাতিল' : 'Dismissed'}</Badge> : null}
+                        {dismissed ? <Badge tone="neutral" className="mt-1">{t('manager.dismissed')}</Badge> : null}
                       </div>
                       <Button size="sm" variant="secondary" disabled={dismissed} onClick={() => dismissModel(f.id)}>
                         {t('manager.dismiss')}
@@ -218,9 +227,7 @@ export function GuardScreen() {
               <Input value={note} onChange={(e) => setNote(e.target.value)} />
             </Field>
             <p className="xs mt-2 text-muted">
-              {bn
-                ? 'সংশোধন ইতিহাসে যোগ হয় (পুরোনো এন্ট্রি মোছা হয় না): ভুল amount-এর বিপরীত এন্ট্রি + নতুন সঠিক এন্ট্রি।'
-                : 'A correction appends to history (nothing is deleted): a reversal of the wrong amount plus a new correct entry.'}
+              {t('manager.correctionExplain')}
             </p>
           </div>
         ) : null}

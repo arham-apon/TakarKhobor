@@ -7,6 +7,7 @@ import { Search } from 'lucide-react';
 
 /** App logo; a 3-second press opens the hidden Demo Director (plan 4.4). */
 export function Logo({ to = '/' }) {
+  const { t } = useTranslation();
   const timer = useRef(null);
   const setDirectorOpen = useStore((s) => s.setDirectorOpen);
   const start = () => {
@@ -22,10 +23,10 @@ export function Logo({ to = '/' }) {
       onPointerDown={start}
       onPointerUp={stop}
       onPointerLeave={stop}
-      aria-label="টাকার খবর"
+      aria-label={t('ui.appName')}
     >
-      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand font-serif text-ink">ট</span>
-      <span className="font-serif text-lg font-medium text-ink">টাকার খবর</span>
+      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand font-serif text-ink">{t('ui.logoInitial')}</span>
+      <span className="font-serif text-lg font-medium text-ink">{t('ui.appName')}</span>
     </Link>
   );
 }

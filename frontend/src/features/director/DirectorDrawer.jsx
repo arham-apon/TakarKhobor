@@ -11,23 +11,24 @@ import { useStore } from '@/store';
 import repo from '@/data/repo';
 import { toBnDigits } from '@/lib/bn';
 
+// [script flag, dictionary key] — labels resolve through t() so they follow the language toggle.
 const SCRIPT_STEPS = [
-  ['entries', '৪টি এন্ট্রি অফলাইনে রেকর্ড'],
-  ['synced', 'সিঙ্ক সম্পন্ন'],
-  ['conflict', 'দ্বন্দ্ব তৈরি (সালমা)'],
-  ['voiceTranscribed', 'ভয়েস ক্লিপ ট্রান্সক্রাইব'],
-  ['voiceConfirmed', 'ভয়েস এন্ট্রি নিশ্চিত'],
-  ['conflictResolved', 'দ্বন্দ্ব নিষ্পত্তি'],
-  ['corrected', 'ফাতেমা ৩০ → ৩০০ সংশোধন'],
-  ['flood', 'বন্যা সতর্কতা চালু'],
-  ['pauses', 'কিস্তি বিরতি অনুমোদন'],
-  ['reminders', 'পরের দিনের রিমাইন্ডার'],
-  ['planApproved', 'ভিজিট প্ল্যান অনুমোদন'],
-  ['brief', 'সাপ্তাহিক সারাংশ তৈরি'],
+  ['entries', 'director.stepEntries'],
+  ['synced', 'director.stepSynced'],
+  ['conflict', 'director.stepConflict'],
+  ['voiceTranscribed', 'director.stepVoiceTranscribed'],
+  ['voiceConfirmed', 'director.stepVoiceConfirmed'],
+  ['conflictResolved', 'director.stepConflictResolved'],
+  ['corrected', 'director.stepCorrected'],
+  ['flood', 'director.stepFlood'],
+  ['pauses', 'director.stepPauses'],
+  ['reminders', 'director.stepReminders'],
+  ['planApproved', 'director.stepPlanApproved'],
+  ['brief', 'director.stepBrief'],
 ];
 
 export function DirectorDrawer() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const open = useDirectorOpen();
   const setOpen = useStore((s) => s.setDirectorOpen);
   const [params] = useSearchParams();
@@ -54,12 +55,14 @@ export function DirectorDrawer() {
   }, []);
 
   const avg = timings.length ? (timings.reduce((a, b) => a + b, 0) / timings.length / 1000).toFixed(1) : '—';
+  const windows = useStore.getState().ui.windowsConnected;
+  const bnDigits = i18n.language === 'bn';
   const d = repo.director;
 
   return (
     <Drawer open={open} onClose={() => setOpen(false)} title={t('director.title')}>
       <div className="space-y-6">
-        <Alert tone="info">Hidden presenter panel. Judges never see this unless opened (?director=1 or 3s logo hold).</Alert>
+        <Alert tone="info">{t('director.hiddenPanel')}</Alert>
 
         <section>
           <h4 className="h6 mb-2">{t('director.network')}</h4>
@@ -69,7 +72,7 @@ export function DirectorDrawer() {
             ))}
           </div>
           <div className="mt-3">
-            <Toggle checked={net.coldStart} onChange={(v) => d.setColdStart(v)} label={t('director.asleep')} description="পরের রিকোয়েস্ট ৬ সেকেন্ড নেবে" />
+            <Toggle checked={net.coldStart} onChange={(v) => d.setColdStart(v)} label={t('director.asleep')} description={t('director.coldStartDesc')} />
           </div>
         </section>
 
@@ -117,16 +120,16 @@ export function DirectorDrawer() {
             {SCRIPT_STEPS.map(([key, label]) => (
               <li key={key} className="sm flex items-center gap-2">
                 <span className={`inline-block h-3 w-3 rounded-xs ${script[key] ? 'bg-success-strong' : 'border border-hairline bg-card'}`} />
-                <span className={script[key] ? 'text-success-strong' : 'text-muted'}>{label}</span>
+                <span className={script[key] ? 'text-success-strong' : 'text-muted'}>{t(label)}</span>
               </li>
             ))}
           </ul>
-          <p className="xs mt-2 text-muted">{t('director.avgTime', { sec: toBnDigits(avg) })}</p>
-          <p className="xs mt-1 text-muted">{t('director.windows', { count: toBnDigits(useStore.getState().ui.windowsConnected) })}</p>
+          <p className="xs mt-2 text-muted">{t('director.avgTime', { sec: bnDigits ? toBnDigits(avg) : avg })}</p>
+          <p className="xs mt-1 text-muted">{t('director.windows', { count: bnDigits ? toBnDigits(windows) : windows })}</p>
         </section>
 
         <section className="hairline-t pt-4">
-          <Button variant="danger" block onClick={() => { d.reset(); pushToast({ kind: 'success', textBn: 'রিসেট সম্পন্ন' }); }}>{t('director.reset')}</Button>
+          <Button variant="danger" block onClick={() => { d.reset(); pushToast({ kind: 'success', textBn: t('director.resetDone') }); }}>{t('director.reset')}</Button>
         </section>
       </div>
     </Drawer>

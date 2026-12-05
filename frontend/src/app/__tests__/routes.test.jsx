@@ -29,3 +29,20 @@ describe('all routes render (SSR smoke)', () => {
     });
   }
 });
+
+describe('English mode: no untranslated i18n keys leak into any route', () => {
+  it('renders every route in en without raw key paths', async () => {
+    const i18n = (await import('@/lib/i18n')).default;
+    await i18n.changeLanguage('en');
+    const leak = /\b(officer|manager|borrower|landing|ui|director|common|nav)\.[A-Za-z0-9_]+/;
+    for (const route of ROUTES) {
+      const html = renderToString(
+        <MemoryRouter initialEntries={[route]}>
+          <AppRoutes />
+        </MemoryRouter>,
+      );
+      expect(leak.test(html), `untranslated key on ${route}: ${html.match(leak)?.[0]}`).toBe(false);
+    }
+    await i18n.changeLanguage('bn');
+  });
+});

@@ -134,13 +134,12 @@ export function classifyAmount(amount, due, arrears, weekly) {
   return { kind: 'blocked', type: null, confirmNeeded: false, blocked: true, labelBn: 'সীমার বাইরে', blockReasonBn: 'এক সপ্তাহের বেশি অগ্রিম নেওয়া যায় না' };
 }
 
+export function weekStatusLabel(status, lang = 'bn') {
+  const bn = { paid: 'পরিশোধিত', partial: 'আংশিক', missed: 'বকেয়া', pending: 'বাকি', paused: 'বিরতি', upcoming: 'আসন্ন' };
+  const en = { paid: 'Paid', partial: 'Partial', missed: 'Missed', pending: 'Due', paused: 'Paused', upcoming: 'Upcoming' };
+  return (lang === 'bn' ? bn : en)[status] || status;
+}
+
 export function weekStatusLabelBn(status) {
-  return {
-    paid: 'পরিশোধিত',
-    partial: 'আংশিক',
-    missed: 'বকেয়া',
-    pending: 'বাকি',
-    paused: 'বিরতি',
-    upcoming: 'আসন্ন',
-  }[status] || status;
+  return weekStatusLabel(status, 'bn');
 }

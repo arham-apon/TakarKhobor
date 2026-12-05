@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useRepo } from '@/data/hooks';
 import { toAsciiDigits } from '@/lib/bn';
 import { Card } from '@/components/Card';
@@ -13,6 +14,7 @@ import { SampleTag } from '@/components/Labels';
  * but for the demo ANY code + number (even "abc / abc") opens the demo passbook.
  */
 export function Lookup() {
+  const { t } = useTranslation();
   const repo = useRepo();
   const navigate = useNavigate();
   const [code, setCode] = useState('');
@@ -27,37 +29,37 @@ export function Lookup() {
   return (
     <div className="body-lg mx-auto max-w-md space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="h3">পাসবই খুঁজুন</h1>
+        <h1 className="h3">{t('borrower.lookupTitle')}</h1>
         <SampleTag />
       </div>
 
       <Alert tone="info">
-        ডেমো: যেকোনো কোড ও নম্বর দিন (যেমন <strong>abc / abc</strong>) — একটি ডেমো পাসবই খুলবে। আসল কোড মিললে সেই সদস্যের পাসবই খোলে।
+        {t('borrower.lookupDemoHint1')} <strong>abc / abc</strong>{t('borrower.lookupDemoHint2')}
       </Alert>
 
       <Card className="p-5">
         <form onSubmit={submit} className="space-y-3">
-          <Field label="পাসবই কোড" hint="ডেমোতে যেকোনো কিছু লিখুন, যেমন abc অথবা TK4821">
+          <Field label={t('borrower.passbookCode')} hint={t('borrower.lookupCodeHint')}>
             <Input
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              placeholder="যেকোনো কোড (ডেমো), যেমন abc"
+              placeholder={t('borrower.lookupCodePlaceholder')}
               autoComplete="off"
             />
           </Field>
-          <Field label="ফোন নম্বরের শেষ ৪ সংখ্যা" hint="ডেমোতে যেকোনো ৪ অক্ষর/সংখ্যা, যেমন abc">
+          <Field label={t('borrower.lookupLast4')} hint={t('borrower.lookupLast4Hint')}>
             <Input
               value={last4}
               onChange={(e) => setLast4(e.target.value)}
-              placeholder="যেকোনো ৪ সংখ্যা/অক্ষর (ডেমো)"
+              placeholder={t('borrower.lookupLast4Placeholder')}
               autoComplete="off"
             />
           </Field>
-          <Button type="submit" block>পাসবই খুলুন</Button>
+          <Button type="submit" block>{t('borrower.lookupOpen')}</Button>
         </form>
       </Card>
 
-      <p className="sm text-muted">আসল পণ্যে QR লিঙ্ক অনুমান করা যায় না; শর্ট কোডের সাথে দ্বিতীয় যাচাই লাগে (গোপনীয়তা নকশা)।</p>
+      <p className="sm text-muted">{t('borrower.lookupPrivacy')}</p>
     </div>
   );
 }

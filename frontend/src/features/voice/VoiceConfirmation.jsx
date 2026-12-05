@@ -11,7 +11,7 @@ import { Field, Input } from '@/components/Fields';
 import { useRepo, useBorrowers, useQueue, useDemoNow, useLang } from '@/data/hooks';
 import { matchCandidates } from '@/domain/normalize';
 import { classifyAmount } from '@/domain/ledger';
-import { dateISO, formatMoney, toBnDigits, toAsciiDigits } from '@/lib/bn';
+import { dateISO, formatMoney, formatNumber, toBnDigits, toAsciiDigits } from '@/lib/bn';
 
 const KIND_TONE = {
   missed: 'danger',
@@ -30,6 +30,7 @@ const KIND_TONE = {
 export function VoiceConfirmation({ clip, centreId, source = 'voice' }) {
   const { t } = useTranslation();
   const lang = useLang();
+  const bn = lang === 'bn';
   const repo = useRepo();
   const borrowers = useBorrowers(centreId);
   const queue = useQueue('rina');
@@ -103,7 +104,7 @@ export function VoiceConfirmation({ clip, centreId, source = 'voice' }) {
       <Modal
         open
         onClose={() => repo.discardVoice(clip.id)}
-        title="ভয়েস এন্ট্রি নিশ্চিত করুন"
+        title={t('officer.confirmTitle')}
         wide
         footer={(
           <>
@@ -112,7 +113,7 @@ export function VoiceConfirmation({ clip, centreId, source = 'voice' }) {
           </>
         )}
       >
-        <p className="xs mb-3 text-muted">সংরক্ষণ না করলে কোনো এন্ট্রি কিউতে যাবে না। প্রতিটি কার্ড যাচাই করে নিন।</p>
+        <p className="xs mb-3 text-muted">{t('officer.confirmIntro')}</p>
         <div className="space-y-3">
           {resolved.map((x, i) => (
             <div key={clip.drafts[i].borrower_query + String(i)} className="card p-4">
@@ -122,17 +123,17 @@ export function VoiceConfirmation({ clip, centreId, source = 'voice' }) {
               <div className="mt-3">
                 {x.b ? (
                   <div className="flex items-center gap-2">
-                    <Avatar name={x.b.nameBn} size={32} />
+                    <Avatar name={bn ? x.b.nameBn : x.b.nameEn} size={32} />
                     <div className="min-w-0 flex-1">
-                      <p className="sm font-medium text-ink">{x.b.nameBn}</p>
-                      <p className="xs text-muted">{t('common.guardian')}: {x.b.guardianBn} · #{toBnDigits(x.b.memberNo)}</p>
+                      <p className="sm font-medium text-ink">{bn ? x.b.nameBn : x.b.nameEn}</p>
+                      <p className="xs text-muted">{t('common.guardian')}: {bn ? x.b.guardianBn : x.b.guardianEn} · #{formatNumber(x.b.memberNo, lang)}</p>
                     </div>
-                    <Button size="sm" variant="ghost" onClick={() => { setPickerFor(i); setSearch(''); }}>বদলান</Button>
+                    <Button size="sm" variant="ghost" onClick={() => { setPickerFor(i); setSearch(''); }}>{t('officer.change')}</Button>
                   </div>
                 ) : candidatesFor(i).length > 1 ? (
                   <Alert tone="warning">
                     <span className="sm">{t('officer.pickName')}</span>
-                    <Button size="sm" variant="secondary" className="ml-2" onClick={() => { setPickerFor(i); setSearch(''); }}>বেছে নিন</Button>
+                    <Button size="sm" variant="secondary" className="ml-2" onClick={() => { setPickerFor(i); setSearch(''); }}>{t('officer.choose')}</Button>
                   </Alert>
                 ) : (
                   <div>
@@ -144,9 +145,9 @@ export function VoiceConfirmation({ clip, centreId, source = 'voice' }) {
                       {searchHits.slice(0, 6).map((b) => (
                         <li key={b.id}>
                           <button type="button" className="card flex w-full items-center gap-2 p-2 text-left hover:bg-brand-softer" onClick={() => pick(i, b.id)}>
-                            <Avatar name={b.nameBn} size={26} />
-                            <span className="sm text-ink">{b.nameBn}</span>
-                            <span className="xs text-muted">#{toBnDigits(b.memberNo)} · {b.guardianBn}</span>
+                            <Avatar name={bn ? b.nameBn : b.nameEn} size={26} />
+                            <span className="sm text-ink">{bn ? b.nameBn : b.nameEn}</span>
+                            <span className="xs text-muted">#{formatNumber(b.memberNo, lang)} · {bn ? b.guardianBn : b.guardianEn}</span>
                           </button>
                         </li>
                       ))}
@@ -177,22 +178,25 @@ export function VoiceConfirmation({ clip, centreId, source = 'voice' }) {
                     </Field>
                   </div>
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                    {x.cls ? <Badge tone={KIND_TONE[x.cls.kind] || 'neutral'}>{x.cls.labelBn}</Badge> : null}
+                    {x.cls ? <Badge tone={KIND_TONE[x.cls.kind] || 'neutral'}>{t(`officer.class_${x.cls.kind}`)}</Badge> : null}
                     {x.cls && x.cls.confirmNeeded && !x.cls.blocked ? (
-                      <span className="xs text-muted">{x.cls.kind === 'missed' ? 'দেয়নি হিসেবে চিহ্নিত হবে' : 'অগ্রিম জমা — নিশ্চিত করে সংরক্ষণ করুন'}</span>
+                      <span className="xs text-muted">{x.cls.kind === 'missed' ? t('officer.willMarkMissed') : t('officer.advanceConfirmHint')}</span>
                     ) : null}
                   </div>
                   <div className="mt-2 space-y-1.5">
-                    {x.cls && x.cls.blocked ? <Alert tone="danger">{x.cls.blockReasonBn}</Alert> : null}
+                    {x.cls && x.cls.blocked ? <Alert tone="danger">{t('officer.blockAdvance')}</Alert> : null}
                     {x.d.status === 'paid_full' && x.amount < x.due ? (
-                      <Alert tone="warning">পুরো দেওয়ার কথা বলা হয়েছে, কিন্তু কিস্তি {formatMoney(x.due, lang)} — আংশিক হিসেবে জমা হবে</Alert>
+                      <Alert tone="warning">{t('officer.fullStatedShort', { due: formatMoney(x.due, lang) })}</Alert>
                     ) : null}
                     {x.d.stated_remaining_bdt != null ? (
                       x.amount + x.d.stated_remaining_bdt === x.due ? (
-                        <p className="sm text-success-strong">বাকি {toBnDigits(x.d.stated_remaining_bdt)} — হিসাব মিলেছে ✓</p>
+                        <p className="sm text-success-strong">{t('officer.remainingMatched', { amount: formatNumber(x.d.stated_remaining_bdt, lang) })}</p>
                       ) : (
                         <Alert tone="warning">
-                          বাকি বলা হয়েছে {toBnDigits(x.d.stated_remaining_bdt)}, হিসাবে থাকে {toBnDigits(Math.max(0, x.due - x.amount))} — মেলেনি
+                          {t('officer.remainingMismatch', {
+                            stated: formatNumber(x.d.stated_remaining_bdt, lang),
+                            actual: formatNumber(Math.max(0, x.due - x.amount), lang),
+                          })}
                         </Alert>
                       )
                     ) : null}
@@ -211,10 +215,10 @@ export function VoiceConfirmation({ clip, centreId, source = 'voice' }) {
             {pickerCandidates.map((b) => (
               <li key={b.id}>
                 <button type="button" className="card flex w-full items-center gap-3 p-3 text-left hover:bg-brand-softer" onClick={() => pick(pickerFor, b.id)}>
-                  <Avatar name={b.nameBn} size={32} />
+                  <Avatar name={bn ? b.nameBn : b.nameEn} size={32} />
                   <span className="min-w-0">
-                    <span className="sm block font-medium text-ink">{b.nameBn}</span>
-                    <span className="xs block text-muted">{t('common.guardian')}: {b.guardianBn} · {t('common.memberNo')} {toBnDigits(b.memberNo)}</span>
+                    <span className="sm block font-medium text-ink">{bn ? b.nameBn : b.nameEn}</span>
+                    <span className="xs block text-muted">{t('common.guardian')}: {bn ? b.guardianBn : b.guardianEn} · {t('common.memberNo')} {formatNumber(b.memberNo, lang)}</span>
                   </span>
                 </button>
               </li>
@@ -227,9 +231,9 @@ export function VoiceConfirmation({ clip, centreId, source = 'voice' }) {
               {searchHits.slice(0, 8).map((b) => (
                 <li key={b.id}>
                   <button type="button" className="card flex w-full items-center gap-2 p-2 text-left hover:bg-brand-softer" onClick={() => pick(pickerFor, b.id)}>
-                    <Avatar name={b.nameBn} size={26} />
-                    <span className="sm text-ink">{b.nameBn}</span>
-                    <span className="xs text-muted">#{toBnDigits(b.memberNo)} · {b.guardianBn}</span>
+                    <Avatar name={bn ? b.nameBn : b.nameEn} size={26} />
+                    <span className="sm text-ink">{bn ? b.nameBn : b.nameEn}</span>
+                    <span className="xs text-muted">#{formatNumber(b.memberNo, lang)} · {bn ? b.guardianBn : b.guardianEn}</span>
                   </button>
                 </li>
               ))}

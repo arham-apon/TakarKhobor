@@ -14,9 +14,9 @@ import {
 } from '@/data/hooks';
 import { useStore } from '@/store';
 import { dueForWeek } from '@/domain/schedule';
-import { weekStatusLabelBn } from '@/domain/ledger';
-import { dateISO, formatMoney, formatNumber, formatTime, toBnDigits, toAsciiDigits, BN_DAYS } from '@/lib/bn';
-import { KeypadSheet, SavingsSheet } from '@/features/collection/KeypadSheet';
+import { weekStatusLabel } from '@/domain/ledger';
+import { dateISO, formatMoney, formatNumber, formatTime, toBnDigits, toAsciiDigits, BN_DAYS, EN_DAYS } from '@/lib/bn';
+import { KeypadSheet, SavingsSheet, repoErrorText } from '@/features/collection/KeypadSheet';
 import { BorrowerEntriesSheet } from '@/features/collection/BorrowerEntriesSheet';
 import { VoiceEntry } from '@/features/voice/VoiceEntry';
 
@@ -30,6 +30,8 @@ const stop = (e) => e.stopPropagation();
 function BorrowerTile({ borrower, today, queue, planIds, onFull, onMissed, onKeypad, onEntries }) {
   const { t } = useTranslation();
   const lang = useLang();
+  const bn = lang === 'bn';
+  const name = bn ? borrower.nameBn : borrower.nameEn;
   const repo = useRepo();
   const acc = useAccount(borrower.id, 'phone');
   const cw = repo.currentWeek(borrower.id);
@@ -106,7 +108,7 @@ function BorrowerTile({ borrower, today, queue, planIds, onFull, onMissed, onKey
       onPointerMove={move}
       onPointerUp={up}
       onPointerCancel={cancel}
-      aria-label={`${borrower.nameBn}, ${t('common.due')} ${formatMoney(due, lang)}`}
+      aria-label={`${name}, ${t('common.due')} ${formatMoney(due, lang)}`}
     >
       {dx < -60 ? (
         <span className="xs absolute inset-y-0 right-0 flex items-center px-3 font-medium text-danger-strong">
@@ -115,18 +117,18 @@ function BorrowerTile({ borrower, today, queue, planIds, onFull, onMissed, onKey
       ) : null}
       <div className="relative bg-card" style={{ transform: `translateX(${dx}px)` }}>
         <div className="flex items-start gap-3">
-          <Avatar name={borrower.nameBn} size={40} />
+          <Avatar name={name} size={40} />
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2">
-              <p className="sm truncate font-medium text-ink">{borrower.nameBn}</p>
-              <span className="xs shrink-0 text-muted">#{toBnDigits(borrower.memberNo)}</span>
+              <p className="sm truncate font-medium text-ink">{name}</p>
+              <span className="xs shrink-0 text-muted">#{formatNumber(borrower.memberNo, lang)}</span>
             </div>
-            <p className="xs truncate text-muted">{t('common.guardian')}: {borrower.guardianBn}</p>
+            <p className="xs truncate text-muted">{t('common.guardian')}: {bn ? borrower.guardianBn : borrower.guardianEn}</p>
             <div className="mt-1 flex flex-wrap items-center gap-1.5">
               <span className="sm font-medium text-ink">{formatMoney(due, lang)}</span>
               {arrears > 0 ? <Badge tone="warning">{t('common.arrears')} {formatMoney(arrears, lang)}</Badge> : null}
-              {weekRow ? <StatusChip status={weekRow.status} label={weekStatusLabelBn(weekRow.status)} /> : null}
-              {planIds.has(borrower.id) ? <Badge tone="brand"><MapPin size={11} /> প্ল্যান</Badge> : null}
+              {weekRow ? <StatusChip status={weekRow.status} label={weekStatusLabel(weekRow.status, lang)} /> : null}
+              {planIds.has(borrower.id) ? <Badge tone="brand"><MapPin size={11} /> {t('officer.planBadge')}</Badge> : null}
             </div>
             <div className="mt-1">
               {latest ? <SyncLight state={latest.state} /> : <span className="xs text-muted">—</span>}
@@ -136,7 +138,7 @@ function BorrowerTile({ borrower, today, queue, planIds, onFull, onMissed, onKey
         <div className="mt-2 flex gap-2">
           {recorded ? (
             <Button size="sm" variant="secondary" block onPointerDown={stop} onKeyDown={stop} onClick={() => onEntries(borrower)}>
-              এন্ট্রি দেখুন
+              {t('officer.viewEntries')}
             </Button>
           ) : (
             <>
@@ -159,6 +161,7 @@ export function CollectionGrid() {
   const { centreId } = useParams();
   const { t } = useTranslation();
   const lang = useLang();
+  const bn = lang === 'bn';
   const repo = useRepo();
   const navigate = useNavigate();
   const now = useDemoNow();
@@ -205,8 +208,12 @@ export function CollectionGrid() {
     if (me) dismissToast(me.id);
   };
 
-  const successToast = (b, amount, labelBn) => {
-    const textBn = `${b.nameBn} — ${labelBn} ${formatMoney(amount, lang)} জমা হয়েছে`;
+  const successToast = (b, amount, label) => {
+    const textBn = t('officer.recordedToast', {
+      name: bn ? b.nameBn : b.nameEn,
+      label,
+      amount: formatMoney(amount, lang),
+    });
     pushToast({
       kind: 'success',
       textBn,
@@ -224,24 +231,24 @@ export function CollectionGrid() {
     const acc = repo.account(b.id, 'phone');
     const res = repo.recordEntry({ borrowerId: b.id, amount: due, source: 'tap', timingMs });
     if (res.error) {
-      pushToast({ kind: 'danger', textBn: res.error });
+      pushToast({ kind: 'danger', textBn: repoErrorText(res.error, t) });
       return;
     }
-    successToast(b, due, res.classification.labelBn);
+    successToast(b, due, t(`officer.class_${res.classification.kind}`));
     if (acc.arrears > 0) {
       const item = res.items[0];
-      const textBn = `${b.nameBn}: বকেয়া ${formatMoney(acc.arrears, lang)}। ${t('officer.includeArrears')}`;
+      const textBn = `${t('officer.arrearsLine', { name: bn ? b.nameBn : b.nameEn, amount: formatMoney(acc.arrears, lang) })} ${t('officer.includeArrears')}`;
       pushToast({
         kind: 'info',
         textBn,
         ms: 5000,
         action: {
-          label: 'বকেয়াসহ নিন',
+          label: t('officer.takeWithArrears'),
           onClick: () => {
             dismissToastByText(textBn);
             const ok = repo.undo(item.id);
             if (!ok) {
-              pushToast({ kind: 'warning', textBn: 'এন্ট্রি পাঠানো শুরু হয়ে গেছে — বকেয়াসহ নতুন এন্ট্রি করা যায়নি' });
+              pushToast({ kind: 'warning', textBn: t('officer.undoTooLate') });
               return;
             }
             const r2 = repo.recordEntry({
@@ -250,8 +257,8 @@ export function CollectionGrid() {
               source: 'tap',
               timingMs: Math.round(performance.now() - startedAt),
             });
-            if (r2.error) pushToast({ kind: 'danger', textBn: r2.error });
-            else successToast(b, due + acc.arrears, r2.classification.labelBn);
+            if (r2.error) pushToast({ kind: 'danger', textBn: repoErrorText(r2.error, t) });
+            else successToast(b, due + acc.arrears, t(`officer.class_${r2.classification.kind}`));
           },
         },
       });
@@ -261,11 +268,11 @@ export function CollectionGrid() {
   const handleMissed = (b, source) => {
     const res = repo.recordMissed(b.id, source);
     if (res.error) {
-      pushToast({ kind: 'danger', textBn: res.error });
+      pushToast({ kind: 'danger', textBn: repoErrorText(res.error, t) });
       return;
     }
     const item = res.items[0];
-    const textBn = `${b.nameBn} — দেয়নি চিহ্নিত`;
+    const textBn = t('officer.missedToast', { name: bn ? b.nameBn : b.nameEn });
     pushToast({
       kind: 'info',
       textBn,
@@ -286,7 +293,7 @@ export function CollectionGrid() {
       timingMs: Math.round(performance.now() - startedAt),
     });
     if (!res.error) {
-      successToast(b, amount, res.classification.labelBn);
+      successToast(b, amount, t(`officer.class_${res.classification.kind}`));
       setKeypadFor(null);
     }
     return res;
@@ -296,7 +303,7 @@ export function CollectionGrid() {
     return (
       <EmptyState
         title={t('common.notFound')}
-        body="কেন্দ্রটি পাওয়া যায়নি।"
+        body={t('officer.centreNotFound')}
         action={<Button onClick={() => navigate('/officer')}>{t('nav.today')}</Button>}
       />
     );
@@ -320,8 +327,8 @@ export function CollectionGrid() {
   return (
     <div>
       <PageHeader
-        title={centre.nameBn}
-        sub={`${BN_DAYS[centre.weekday]} · ${formatTime(meetingISO, lang)}`}
+        title={bn ? centre.nameBn : centre.nameEn}
+        sub={`${(bn ? BN_DAYS : EN_DAYS)[centre.weekday]} · ${formatTime(meetingISO, lang)}`}
         tag={<SampleTag />}
         actions={<Button size="sm" variant="outline" onClick={() => navigate('/officer')}>{t('nav.today')}</Button>}
       />
@@ -347,7 +354,7 @@ export function CollectionGrid() {
       </div>
 
       {filtered.length === 0 ? (
-        <EmptyState title="কাউকে পাওয়া যায়নি" body="খোঁজার শব্দ বদলে দেখুন, অথবা ফিল্টার বন্ধ করুন।" />
+        <EmptyState title={t('officer.noMatch')} body={t('officer.noMatchBody')} />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {filtered.map((b) => (

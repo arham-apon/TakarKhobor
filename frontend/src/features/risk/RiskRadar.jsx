@@ -8,17 +8,17 @@ import { PageHeader, ProgressBar, EmptyState } from '@/components/Display';
 import { Button } from '@/components/Button';
 import { Select } from '@/components/Fields';
 import { useRiskList, useCentres, useDisasterCentreIds, useLang } from '@/data/hooks';
-import { formatMoney, formatDate, formatNumber } from '@/lib/bn';
+import { formatMoney, formatDate, formatNumber, toAsciiDigits } from '@/lib/bn';
 
-/** Seven model contributions, plain Bangla labels (plan 7.2 step 5). */
+/** Seven model contributions; labels live in the manager dictionary (plan 7.2 step 5). */
 const CONTRIBUTIONS = [
-  ['arrears', 'বকেয়া কিস্তি', 'Arrears instalments'],
-  ['late', 'দেরিতে জমা', 'Late payments'],
-  ['partial', 'আংশিক জমা', 'Partial payments'],
-  ['trend', 'জমার প্রবণতা', 'Payment trend'],
-  ['tenure', 'সদস্যপদের সময়', 'Membership tenure'],
-  ['loanSize', 'ঋণের আকার', 'Loan size'],
-  ['centre', 'কেন্দ্রের অবস্থা', 'Centre condition'],
+  ['arrears', 'contribArrears'],
+  ['late', 'contribLate'],
+  ['partial', 'contribPartial'],
+  ['trend', 'contribTrend'],
+  ['tenure', 'contribTenure'],
+  ['loanSize', 'contribLoanSize'],
+  ['centre', 'contribCentre'],
 ];
 
 const BAND_TONE = { support: 'danger', watch: 'warning', regular: 'success' };
@@ -39,7 +39,7 @@ function RiskRow({ row, lang, t, centreNumber }) {
             <h3 className="h6">{bn ? b.nameBn : b.nameEn}</h3>
             <Badge tone="outline">{centreNumber}</Badge>
             <Badge tone={BAND_TONE[row.band] || 'neutral'}>{bandLabel}</Badge>
-            {row.disasterAdjusted ? <Badge tone="teal">{bn ? 'দুর্যোগ-সমন্বিত' : 'Disaster-adjusted'}</Badge> : null}
+            {row.disasterAdjusted ? <Badge tone="teal">{t('manager.disasterAdjusted')}</Badge> : null}
           </div>
           <p className="xs mt-1 text-muted">
             {t('common.memberNo')} {formatNumber(b.memberNo, lang)}
@@ -63,12 +63,12 @@ function RiskRow({ row, lang, t, centreNumber }) {
       <p className="xs mt-2 text-muted">
         {t('common.arrears')}: <span className="text-ink">{formatMoney(row.arrears, lang)}</span>
         {' · '}
-        {bn ? 'শেষ জমা' : 'Last payment'}:{' '}
+        {t('manager.lastPayment')}:{' '}
         <span className="text-ink">{row.lastPaymentAt ? formatDate(row.lastPaymentAt, lang, { withWeekday: false }) : '—'}</span>
       </p>
 
       {row.disasterAdjusted ? (
-        <p className="xs mt-1 text-teal">{row.noteBn || t('manager.floodNote')}</p>
+        <p className="xs mt-1 text-teal">{bn && row.noteBn ? row.noteBn : t('manager.floodNote')}</p>
       ) : null}
       {row.newData ? (
         <p className="xs mt-1"><Badge tone="brand">{t('manager.newDataNote')}</Badge></p>
@@ -76,11 +76,11 @@ function RiskRow({ row, lang, t, centreNumber }) {
 
       {open ? (
         <div className="mt-3 rounded-md bg-control p-3">
-          <p className="xs mb-2 text-muted">{bn ? 'মডেলের হিসাব — প্রতিটি কারণের অবদান' : 'Model arithmetic — each factor’s contribution'}</p>
+          <p className="xs mb-2 text-muted">{t('manager.modelArithmetic')}</p>
           <ul className="space-y-2">
-            {CONTRIBUTIONS.map(([key, labelBn, labelEn]) => (
+            {CONTRIBUTIONS.map(([key, labelKey]) => (
               <li key={key} className="flex items-center gap-3">
-                <span className="xs w-32 shrink-0 text-body">{bn ? labelBn : labelEn}</span>
+                <span className="xs w-32 shrink-0 text-body">{t(`manager.${labelKey}`)}</span>
                 <ProgressBar value={row.contributions?.[key] ?? 0} max={30} tone="teal" className="flex-1" />
                 <span className="xs w-8 shrink-0 text-right text-muted">{formatNumber(row.contributions?.[key] ?? 0, lang)}</span>
               </li>
@@ -104,7 +104,10 @@ export function RiskRadar() {
   const [bandFilter, setBandFilter] = useState('all');
   const [disasterOnly, setDisasterOnly] = useState(false);
 
-  const centreNumber = (id) => centres.find((c) => c.id === id)?.numberBn || id;
+  const centreNumber = (id) => {
+    const num = centres.find((c) => c.id === id)?.numberBn || id;
+    return bn ? num : toAsciiDigits(num);
+  };
 
   const filtered = list.filter((r) => {
     if (centreFilter !== 'all' && r.borrower.centreId !== centreFilter) return false;
@@ -114,7 +117,7 @@ export function RiskRadar() {
   });
 
   const bands = [
-    ['all', bn ? 'সব' : 'All'],
+    ['all', t('manager.all')],
     ['support', t('manager.support')],
     ['watch', t('manager.watch')],
     ['regular', t('manager.regular')],
@@ -134,22 +137,22 @@ export function RiskRadar() {
           <div className="rounded-md bg-control p-3">
             <p className="xs text-muted">precision@10</p>
             <p className="sm mt-1 text-ink">
-              {bn ? 'মডেল' : 'Model'} <strong>{bn ? '০.৭' : '0.7'}</strong>
-              {' · '}{bn ? 'বেসলাইন' : 'Baseline'} {bn ? '০.৪' : '0.4'}{' '}
+              {t('manager.model')} <strong>{t('manager.benchP10Model')}</strong>
+              {' · '}{t('manager.baseline')} {t('manager.benchP10Baseline')}{' '}
               <Badge tone="outline">{t('common.example')}</Badge>
             </p>
           </div>
           <div className="rounded-md bg-control p-3">
-            <p className="xs text-muted">{bn ? 'আগাম সতর্কতা (সপ্তাহ)' : 'Early-warning lead time'}</p>
+            <p className="xs text-muted">{t('manager.leadTime')}</p>
             <p className="sm mt-1 text-ink">
-              {bn ? 'মডেল' : 'Model'} <strong>{bn ? '৩ সপ্তাহ' : '3 weeks'}</strong>
-              {' · '}{bn ? 'বেসলাইন' : 'Baseline'} {bn ? '১ সপ্তাহ' : '1 week'}{' '}
+              {t('manager.model')} <strong>{t('manager.benchLeadModel')}</strong>
+              {' · '}{t('manager.baseline')} {t('manager.benchLeadBaseline')}{' '}
               <Badge tone="outline">{t('common.example')}</Badge>
             </p>
           </div>
         </div>
         <p className="xs mt-2 text-muted">
-          {bn ? 'বেসলাইন নিয়ম:' : 'Baseline rule:'} «গত ২ কিস্তির ১টি বকেয়া»
+          {t('manager.baselineRule')} «{t('manager.baselineRuleText')}»
         </p>
       </Card>
 
@@ -161,7 +164,7 @@ export function RiskRadar() {
           aria-label={t('common.centre')}
           style={{ width: 'auto', minWidth: 180 }}
         >
-          <option value="all">{bn ? 'সব কেন্দ্র' : 'All centres'}</option>
+          <option value="all">{t('manager.allCentres')}</option>
           {centres.map((c) => (
             <option key={c.id} value={c.id}>{bn ? c.nameBn : c.nameEn}</option>
           ))}
@@ -170,15 +173,15 @@ export function RiskRadar() {
           <Chip key={id} active={bandFilter === id} onClick={() => setBandFilter(id)}>{label}</Chip>
         ))}
         <Chip active={disasterOnly} onClick={() => setDisasterOnly((v) => !v)}>
-          {bn ? 'দুর্যোগ এলাকা' : 'Disaster area'}
+          {t('manager.disasterArea')}
         </Chip>
       </div>
 
       <div className="mt-3 space-y-3">
         {filtered.length === 0 ? (
           <EmptyState
-            title={bn ? 'কোনো সারি মেলেনি' : 'No rows match'}
-            body={bn ? 'ফিল্টার বদলে আবার দেখুন।' : 'Change the filters to see more.'}
+            title={t('manager.noRowsMatch')}
+            body={t('manager.changeFilters')}
           />
         ) : (
           filtered.map((row) => (

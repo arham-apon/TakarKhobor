@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Play, ChevronLeft, Send } from 'lucide-react';
-import { useBorrowers, useMessages, useRepo, useReference } from '@/data/hooks';
-import { formatDateTime, formatTime, toBnDigits } from '@/lib/bn';
+import { useBorrowers, useMessages, useRepo, useReference, useLang } from '@/data/hooks';
+import { formatDateTime, formatTime, formatNumber, toBnDigits, toAsciiDigits } from '@/lib/bn';
 import { Card } from '@/components/Card';
 import { Button } from '@/components/Button';
 import { Field, Input, Select } from '@/components/Fields';
@@ -10,24 +10,26 @@ import { SampleTag } from '@/components/Labels';
 import { EmptyState } from '@/components/Display';
 import { AudioPlayer } from '@/components/Media';
 
-/** Bangla kind labels for the inbox (plan 6.3). */
-const KIND_LABEL = {
-  receipt: 'রসিদ',
-  reminder: 'রিমাইন্ডার',
-  disaster: 'দুর্যোগ বার্তা',
-  balance_reply: 'ব্যালেন্স উত্তর',
-  privacy_reply: 'গোপনীয়তা উত্তর',
-  usage_help: 'ব্যবহার নির্দেশনা',
-  inbound: 'পাঠানো SMS',
+/** Inbox kind → dictionary key under borrower.* (plan 6.3). */
+const KIND_KEY = {
+  receipt: 'kindReceipt',
+  reminder: 'kindReminder',
+  disaster: 'kindDisaster',
+  balance_reply: 'kindBalanceReply',
+  privacy_reply: 'kindPrivacyReply',
+  usage_help: 'kindUsageHelp',
+  inbound: 'kindInbound',
 };
 
 /**
  * Feature-phone simulation (plan 6.3): receipts, reminders, disaster and balance
- * replies for one borrower, plus an SMS balance-check box. Always Bangla, all
- * digits Bangla. Delivery is simulated and labelled.
+ * replies for one borrower, plus an SMS balance-check box. UI follows the header
+ * language; the simulated SMS payloads (m.textBn) stay Bangla. Delivery is
+ * simulated and labelled.
  */
 export function SimPhone() {
   const { t } = useTranslation();
+  const lang = useLang();
   const repo = useRepo();
   const borrowers = useBorrowers();
   const reference = useReference();
@@ -41,6 +43,7 @@ export function SimPhone() {
   const inbox = messages.filter((m) => m.borrowerId === borrowerId || m.borrowerId == null).reverse();
   const openMsg = openId ? messages.find((m) => m.id === openId) : null;
 
+  const kindLabel = (kind) => t(`borrower.${KIND_KEY[kind] || 'kindMessage'}`);
   const chooseBorrower = (id) => { setBorrowerId(id); setSender(id); setOpenId(null); };
   const send = () => {
     if (!text.trim()) return;
@@ -51,15 +54,19 @@ export function SimPhone() {
   return (
     <div className="body-lg mx-auto max-w-sm px-4 py-6">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <p className="h5">সিমুলেটেড ফোন</p>
+        <p className="h5">{t('borrower.simPhoneTitle')}</p>
         <SampleTag />
       </div>
 
-      <Field label="সদস্য বাছাই করুন">
+      <Field label={t('borrower.pickMember')}>
         <Select value={borrowerId} onChange={(e) => chooseBorrower(e.target.value)}>
           {borrowers.map((b) => (
             <option key={b.id} value={b.id}>
-              {b.nameBn} — কেন্দ্র {reference.centreById[b.centreId].numberBn}, সদস্য {toBnDigits(b.memberNo)}
+              {t('borrower.memberOption', {
+                name: b.nameBn,
+                centre: lang === 'bn' ? reference.centreById[b.centreId].numberBn : toAsciiDigits(reference.centreById[b.centreId].numberBn),
+                no: formatNumber(b.memberNo, lang),
+              })}
             </option>
           ))}
         </Select>
@@ -72,12 +79,12 @@ export function SimPhone() {
           {openMsg ? (
             <div>
               <button type="button" onClick={() => setOpenId(null)} className="mb-2 inline-flex items-center gap-1 sm text-brand-strong">
-                <ChevronLeft size={16} /> ইনবক্সে ফিরুন
+                <ChevronLeft size={16} /> {t('borrower.backToInbox')}
               </button>
               <div className="rounded-md border border-hairline bg-card p-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="badge badge-neutral">{KIND_LABEL[openMsg.kind] || 'বার্তা'}</span>
-                  <span className="xs text-muted">{formatDateTime(openMsg.createdAt)}</span>
+                  <span className="badge badge-neutral">{kindLabel(openMsg.kind)}</span>
+                  <span className="xs text-muted">{formatDateTime(openMsg.createdAt, lang)}</span>
                 </div>
                 <p className="body-lg mt-2 text-ink">{openMsg.textBn}</p>
                 {openMsg.channel === 'voice' ? (
@@ -93,23 +100,23 @@ export function SimPhone() {
           ) : (
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <p className="h6">ইনবক্স</p>
-                <span className="xs text-muted">{toBnDigits(inbox.length)}টি বার্তা</span>
+                <p className="h6">{t('borrower.inbox')}</p>
+                <span className="xs text-muted">{t('borrower.messageCount', { n: formatNumber(inbox.length, lang) })}</span>
               </div>
               {inbox.length === 0 ? (
-                <EmptyState title="কোনো বার্তা নেই" body="এই সদস্যের ইনবক্স এখন খালি।" />
+                <EmptyState title={t('borrower.emptyInboxTitle')} body={t('borrower.emptyInboxBody')} />
               ) : (
                 <ul className="space-y-2">
                   {inbox.map((m) => (
                     <li key={m.id}>
                       <button type="button" onClick={() => setOpenId(m.id)} className="w-full rounded-md border border-hairline bg-card p-2 text-left hover:bg-control">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="badge badge-neutral">{KIND_LABEL[m.kind] || 'বার্তা'}</span>
-                          <span className="xs text-muted">{formatTime(m.createdAt)}</span>
+                          <span className="badge badge-neutral">{kindLabel(m.kind)}</span>
+                          <span className="xs text-muted">{formatTime(m.createdAt, lang)}</span>
                         </div>
                         <p className="sm mt-1 line-clamp-2 text-body">{m.textBn}</p>
                         {m.channel === 'voice' ? (
-                          <span className="xs mt-1 inline-flex items-center gap-1 text-brand-strong"><Play size={12} /> ভয়েস বার্তা</span>
+                          <span className="xs mt-1 inline-flex items-center gap-1 text-brand-strong"><Play size={12} /> {t('borrower.voiceMessage')}</span>
                         ) : null}
                       </button>
                     </li>
@@ -130,18 +137,18 @@ export function SimPhone() {
 
       {/* SMS balance check (plan 6.3 step 6). */}
       <Card className="mt-4 p-4">
-        <p className="h6 mb-2">ব্যালেন্স চেক</p>
-        <Field label="প্রেরকের নম্বর">
+        <p className="h6 mb-2">{t('borrower.balanceCheck')}</p>
+        <Field label={t('borrower.senderNumber')}>
           <Select value={sender} onChange={(e) => setSender(e.target.value)}>
-            <option value={borrowerId}>{toBnDigits(borrower.phoneMasked)}</option>
-            <option value="">অচেনা নম্বর</option>
+            <option value={borrowerId}>{lang === 'bn' ? toBnDigits(borrower.phoneMasked) : borrower.phoneMasked}</option>
+            <option value="">{t('borrower.unknownNumber')}</option>
           </Select>
         </Field>
-        <Field label="বার্তা" className="mt-2">
-          <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="TK ৪৮২১" />
+        <Field label={t('borrower.messageLabel')} className="mt-2">
+          <Input value={text} onChange={(e) => setText(e.target.value)} placeholder={t('borrower.balancePlaceholder')} />
         </Field>
-        <Button className="mt-3" block onClick={send}><Send size={16} /> পাঠান</Button>
-        <p className="xs mt-2 text-muted">কোড না দিলে ব্যবহার নির্দেশনা আসবে।</p>
+        <Button className="mt-3" block onClick={send}><Send size={16} /> {t('borrower.send')}</Button>
+        <p className="xs mt-2 text-muted">{t('borrower.noCodeHint')}</p>
       </Card>
     </div>
   );

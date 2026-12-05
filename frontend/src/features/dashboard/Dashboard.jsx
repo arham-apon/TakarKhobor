@@ -22,6 +22,13 @@ const WARNING = '#F97316';
 const HAIRLINE = '#e9e6e6';
 const MUTED = '#82817a';
 
+// Cash-gap explanations are fixed repo strings (data); map them to chrome keys.
+const GAP_REASON_KEYS = {
+  'দ্বন্দ্বের কারণে': 'manager.gapReasonConflict',
+  'শাপলার জমা গৃহীত': 'manager.gapReasonAccepted',
+  'যাচাই প্রয়োজন': 'manager.gapReasonVerify',
+};
+
 /** Live (current) week gets a larger amber dot; history stays teal (plan 7.1). */
 function liveDot(props) {
   const { cx, cy, payload, index } = props;
@@ -77,8 +84,6 @@ export function Dashboard() {
     .map((id) => reference.centreById[id]?.numberBn)
     .filter(Boolean);
 
-  const people = bn ? 'জন' : 'people';
-
   return (
     <div>
       <PageHeader
@@ -106,14 +111,14 @@ export function Dashboard() {
         <StatCard
           label={t('manager.arrearsKpi')}
           value={formatMoney(k.arrears, lang)}
-          sub={`${formatNumber(k.arrearsCount, lang)} ${people}`}
+          sub={`${formatNumber(k.arrearsCount, lang)} ${t('manager.peopleUnit')}`}
           to="/manager/risk"
           tone="warning"
         />
         <StatCard
           label={t('manager.supportNeeded')}
           value={formatNumber(k.support, lang)}
-          sub={`${formatNumber(k.watch, lang)} ${bn ? 'নজরে' : 'watch'}`}
+          sub={`${formatNumber(k.watch, lang)} ${t('manager.watchUnit')}`}
           to="/manager/disaster"
           tone="danger"
         />
@@ -125,9 +130,9 @@ export function Dashboard() {
           <p className="xs text-muted">{t('manager.openItems')}</p>
           <p className="h3 mt-1 text-ink">{formatNumber(k.openItems, lang)}</p>
           <p className="xs mt-1 text-muted">
-            {formatNumber(k.openConflicts, lang)} {bn ? 'দ্বন্দ্ব' : 'conflicts'} ·{' '}
-            {formatNumber(k.openFlags, lang)} {bn ? 'ফ্ল্যাগ' : 'flags'} ·{' '}
-            {formatNumber(k.openCashGaps, lang)} {bn ? 'ক্যাশ গ্যাপ' : 'cash gaps'}
+            {formatNumber(k.openConflicts, lang)} {t('manager.conflictsUnit')} ·{' '}
+            {formatNumber(k.openFlags, lang)} {t('manager.flagsUnit')} ·{' '}
+            {formatNumber(k.openCashGaps, lang)} {t('manager.cashGapsUnit')}
           </p>
         </Link>
         <Link to="/manager/disaster" className="card block p-4 hover:bg-brand-softer">
@@ -135,14 +140,14 @@ export function Dashboard() {
           <div className="mt-2">
             {disasterNumbers.length ? (
               <Badge tone="warning">
-                {bn ? 'চালু' : 'On'} — {bn ? 'কেন্দ্র' : 'centre'} {disasterNumbers.join(', ')}
+                {t('manager.disasterOnBadge', { numbers: disasterNumbers.map((n) => (bn ? n : toAsciiDigits(n))).join(', ') })}
               </Badge>
             ) : (
-              <Badge tone="neutral">{bn ? 'বন্ধ' : 'Off'}</Badge>
+              <Badge tone="neutral">{t('manager.disasterOffBadge')}</Badge>
             )}
           </div>
           <p className="xs mt-1 text-muted">
-            {bn ? 'সিমুলেটেড বন্যা ফিড কেন্দ্র ০২-এ ম্যাপ করে' : 'Simulated flood feed maps to centre 02'}
+            {t('manager.floodFeedNote')}
           </p>
         </Link>
       </div>
@@ -154,7 +159,7 @@ export function Dashboard() {
             <h2 className="h6">{t('manager.arrearsByCentre')}</h2>
             <span className="xs flex items-center gap-1 text-muted">
               <span className="inline-block h-2 w-2 rounded-full" style={{ background: WARNING }} />
-              {bn ? 'দুর্যোগ কেন্দ্র' : 'Disaster centre'}
+              {t('manager.disasterCentreLegend')}
             </span>
           </div>
           <div className="mt-3" style={{ height: 220 }}>
@@ -183,7 +188,7 @@ export function Dashboard() {
             <h2 className="h6">{t('manager.weeklyRate')}</h2>
             <span className="xs flex items-center gap-1 text-muted">
               <span className="inline-block h-2 w-2 rounded-full" style={{ background: AMBER }} />
-              {bn ? 'চলতি সপ্তাহ (লাইভ)' : 'Current week (live)'}
+              {t('manager.liveWeekLegend')}
             </span>
           </div>
           <div className="mt-3" style={{ height: 220 }}>
@@ -205,7 +210,7 @@ export function Dashboard() {
         <Card className="p-4">
           <h2 className="h6">{t('manager.cashGaps')}</h2>
           {gaps.length === 0 ? (
-            <p className="sm mt-2 text-muted">{bn ? 'এখন কোনো ক্যাশ গ্যাপ নেই।' : 'No cash gaps right now.'}</p>
+            <p className="sm mt-2 text-muted">{t('manager.noCashGaps')}</p>
           ) : (
             <ul className="mt-2 divide-y divide-hairline">
               {gaps.map((c) => {
@@ -221,9 +226,9 @@ export function Dashboard() {
                     </div>
                     <div className="text-right">
                       <Badge tone={short ? 'danger' : 'warning'}>
-                        {formatMoney(Math.abs(c.varianceServer), lang)} {short ? (bn ? 'কম' : 'short') : (bn ? 'বেশি' : 'over')}
+                        {formatMoney(Math.abs(c.varianceServer), lang)} {short ? t('manager.short') : t('manager.over')}
                       </Badge>
-                      <p className="xs mt-1 text-muted">{c.explainBn}</p>
+                      <p className="xs mt-1 text-muted">{GAP_REASON_KEYS[c.explainBn] ? t(GAP_REASON_KEYS[c.explainBn]) : c.explainBn}</p>
                     </div>
                   </li>
                 );
@@ -237,17 +242,17 @@ export function Dashboard() {
           {brief ? (
             <div className="mt-2">
               <div className="flex flex-wrap items-center gap-2">
-                {brief.verified ? <Badge tone="success">{t('manager.verifiedBadge')}</Badge> : <Badge tone="danger">{bn ? 'ভুল খসড়া' : 'Wrong draft'}</Badge>}
+                {brief.verified ? <Badge tone="success">{t('manager.verifiedBadge')}</Badge> : <Badge tone="danger">{t('manager.wrongDraftBadge')}</Badge>}
                 <span className="xs text-muted">{formatDateTime(brief.generatedAt, lang)}</span>
               </div>
               <p className="sm mt-2 line-clamp-3 text-body">{brief.textBn}</p>
               <Link to="/manager/brief" className="link sm mt-2 inline-block">
-                {bn ? 'পুরো সারাংশ দেখুন' : 'View full brief'}
+                {t('manager.viewFullBrief')}
               </Link>
             </div>
           ) : (
             <div className="mt-2">
-              <p className="sm text-muted">{bn ? 'এখনও কোনো সারাংশ তৈরি হয়নি।' : 'No brief generated yet.'}</p>
+              <p className="sm text-muted">{t('manager.noBriefYet')}</p>
               <Link to="/manager/brief" className="btn btn-outline btn-sm mt-2">
                 {t('manager.generateBrief')}
               </Link>

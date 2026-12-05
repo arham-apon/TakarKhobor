@@ -13,7 +13,6 @@ import {
 } from '@/data/hooks';
 import { useStore } from '@/store';
 import { dateISO, formatMoney, formatTime, formatNumber } from '@/lib/bn';
-import { entryTypeLabelBn } from '@/features/collection/BorrowerEntriesSheet';
 
 const GROUP_ORDER = ['conflict', 'syncing', 'saved', 'synced', 'discarded'];
 
@@ -21,6 +20,7 @@ const GROUP_ORDER = ['conflict', 'syncing', 'saved', 'synced', 'discarded'];
 export function SyncScreen() {
   const { t } = useTranslation();
   const lang = useLang();
+  const bn = lang === 'bn';
   const repo = useRepo();
   const queue = useQueue('rina');
   const phone = usePhone('rina');
@@ -50,7 +50,7 @@ export function SyncScreen() {
         tag={<SampleTag />}
         actions={(
           <div className="flex items-center gap-2">
-            <NetworkChip onClick={() => pushToast({ kind: 'info', textBn: 'নেটওয়ার্ক অবস্থা ডিরেক্টর প্যানেল থেকে বদলানো যায়; অফলাইনে কাজ ফোনে সংরক্ষিত থাকে।' })} />
+            <NetworkChip onClick={() => pushToast({ kind: 'info', textBn: t('officer.networkToast') })} />
             <Badge tone="brand">{t('common.unsynced')} {formatNumber(unsynced, lang)}</Badge>
           </div>
         )}
@@ -64,7 +64,7 @@ export function SyncScreen() {
       </div>
 
       {groups.length === 0 ? (
-        <EmptyState title="আজ কোনো এন্ট্রি নেই" body="সংগ্রহ গ্রিড থেকে এন্ট্রি করলে এখানে দেখা যাবে।" />
+        <EmptyState title={t('officer.syncEmptyTitle')} body={t('officer.syncEmptyBody')} />
       ) : (
         <div className="space-y-4">
           {groups.map((g) => (
@@ -87,9 +87,9 @@ export function SyncScreen() {
                         onKeyDown={isConflict ? (e) => { if (e.key === 'Enter') explainConflict(); } : undefined}
                       >
                         <div className="min-w-0">
-                          <p className="sm truncate font-medium text-ink">{b ? b.nameBn : q.event.borrowerId}</p>
+                          <p className="sm truncate font-medium text-ink">{b ? (bn ? b.nameBn : b.nameEn) : q.event.borrowerId}</p>
                           <p className="xs text-muted">
-                            {entryTypeLabelBn(q.event.type)}
+                            {t(`officer.type_${q.event.type}`, { defaultValue: q.event.type })}
                             {' · '}
                             {q.event.type === 'missed_marker' ? '—' : formatMoney(q.event.amount, lang)}
                             {' · '}
@@ -110,7 +110,7 @@ export function SyncScreen() {
       <Card className="mt-4 p-4">
         <h2 className="h6">{t('officer.pendingTranscription')}</h2>
         {waitingVoice.length === 0 ? (
-          <p className="xs mt-1 text-muted">কোনো ভয়েস ক্লিপ অপেক্ষায় নেই।</p>
+          <p className="xs mt-1 text-muted">{t('officer.noVoiceWaiting')}</p>
         ) : (
           <ul className="mt-2 space-y-2">
             {waitingVoice.map((v) => (
@@ -119,7 +119,7 @@ export function SyncScreen() {
                 {v.state === 'pending_transcription' ? (
                   <Badge tone="neutral">{t('officer.pendingTranscription')}</Badge>
                 ) : (
-                  <Badge tone="brand">নিশ্চিত করার অপেক্ষায়</Badge>
+                  <Badge tone="brand">{t('officer.awaitingConfirmation')}</Badge>
                 )}
               </li>
             ))}
@@ -128,9 +128,9 @@ export function SyncScreen() {
       </Card>
 
       <Card className="mt-4 p-4">
-        <h2 className="h6">ক্যাশ রেকর্ড</h2>
+        <h2 className="h6">{t('officer.cashRecords')}</h2>
         {pendingCash.length === 0 ? (
-          <p className="xs mt-1 text-muted">কোনো ক্যাশ রেকর্ড পাঠানোর অপেক্ষায় নেই।</p>
+          <p className="xs mt-1 text-muted">{t('officer.noCashWaiting')}</p>
         ) : (
           <ul className="mt-2 space-y-2">
             {pendingCash.map((c) => (
@@ -138,7 +138,7 @@ export function SyncScreen() {
                 <div className="min-w-0">
                   <p className="sm font-medium text-ink">{formatMoney(c.counted, lang)}</p>
                   <p className="xs text-muted">
-                    প্রত্যাশিত {formatMoney(c.expectedPhone, lang)} · {formatTime(c.createdAt, lang)}
+                    {t('officer.expectedLine', { amount: formatMoney(c.expectedPhone, lang) })} · {formatTime(c.createdAt, lang)}
                   </p>
                 </div>
                 <SyncLight state={c.state} />

@@ -11,7 +11,7 @@ import { Alert } from '@/components/Alert';
 import {
   useConflicts, useAccount, useCashRecords, useReference, useDemoNow, useLang, useRepo,
 } from '@/data/hooks';
-import { formatMoney, formatNumber, formatDateTime, dateISO } from '@/lib/bn';
+import { formatMoney, formatNumber, formatDateTime, dateISO, toAsciiDigits } from '@/lib/bn';
 import { weekStatusLabelBn } from '@/domain/ledger';
 
 const EN_STATUS = { paid: 'Paid', partial: 'Partial', missed: 'Missed', pending: 'Due', paused: 'Paused', upcoming: 'Upcoming' };
@@ -45,6 +45,7 @@ function ConflictCard({ conflict }) {
 
   const b = reference.borrowerById[conflict.borrowerId];
   const name = b ? (bn ? b.nameBn : b.nameEn) : conflict.borrowerId;
+  const centreNum = reference.centreById[b?.centreId]?.numberBn;
   const officerName = (id) => {
     const u = reference.userById[id];
     return u ? (bn ? u.nameBn : u.nameEn) : id;
@@ -57,7 +58,7 @@ function ConflictCard({ conflict }) {
 
   const decide = (decision) => {
     if (decision !== 'keep_committed' && !note.trim()) {
-      setError(bn ? 'সিদ্ধান্তের নোট আবশ্যক।' : 'A decision note is required.');
+      setError(t('manager.decisionNoteRequired'));
       return;
     }
     setError('');
@@ -79,7 +80,7 @@ function ConflictCard({ conflict }) {
     <Card className="p-4">
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="h6">{name}</h3>
-        <Badge tone="outline">{reference.centreById[b?.centreId]?.numberBn}</Badge>
+        <Badge tone="outline">{centreNum ? (bn ? centreNum : toAsciiDigits(centreNum)) : null}</Badge>
         <span className="xs text-muted">{t('common.week')} {formatNumber(conflict.week, lang)}</span>
       </div>
 
@@ -104,7 +105,7 @@ function ConflictCard({ conflict }) {
       {/* Context: last 6 weeks + both officers' cash records today. */}
       <div className="mt-3 grid gap-3 lg:grid-cols-2">
         <div className="rounded-md bg-control p-3">
-          <p className="xs mb-2 text-muted">{bn ? 'সদস্যের গত ৬ সপ্তাহ' : 'Member’s last 6 weeks'}</p>
+          <p className="xs mb-2 text-muted">{t('manager.last6Weeks')}</p>
           <table className="tbl">
             <thead>
               <tr>
@@ -127,16 +128,16 @@ function ConflictCard({ conflict }) {
           </table>
         </div>
         <div className="rounded-md bg-control p-3">
-          <p className="xs mb-2 text-muted">{bn ? 'আজকের ক্যাশ রেকর্ড (দুই কর্মকর্তা)' : 'Today’s cash records (both officers)'}</p>
+          <p className="xs mb-2 text-muted">{t('manager.todaysCashBoth')}</p>
           {todaysCash.length === 0 ? (
-            <p className="sm text-muted">{bn ? 'আজ কোনো ক্যাশ রেকর্ড নেই।' : 'No cash records today.'}</p>
+            <p className="sm text-muted">{t('manager.noCashToday')}</p>
           ) : (
             <ul className="space-y-1">
               {todaysCash.map((c) => (
                 <li key={c.id} className="sm text-body">
                   {officerName(c.officerId)}: {formatMoney(c.counted, lang)}
                   {c.varianceServer != null ? (
-                    <span className="xs text-muted"> ({bn ? 'পার্থক্য' : 'variance'} {formatMoney(c.varianceServer, lang)})</span>
+                    <span className="xs text-muted"> ({t('manager.variance')} {formatMoney(c.varianceServer, lang)})</span>
                   ) : null}
                 </li>
               ))}
@@ -146,9 +147,9 @@ function ConflictCard({ conflict }) {
       </div>
 
       <Field
-        label={bn ? 'সিদ্ধান্তের নোট' : 'Decision note'}
+        label={t('manager.decisionNote')}
         error={error}
-        hint={bn ? '“পরেরটি নিন” ও “দুটোই রাখুন” — নোট আবশ্যক।' : 'Required for “Accept incoming” and “Keep both”.'}
+        hint={t('manager.decisionNoteHint')}
         className="mt-3"
       >
         <Textarea value={note} onChange={(e) => setNote(e.target.value)} />
@@ -172,9 +173,7 @@ function ConflictCard({ conflict }) {
         )}
       >
         <Alert tone="warning">
-          {bn
-            ? 'সদস্য দুইবার জমা দিয়েছেন। দুটোই রাখলে দ্বিতীয় জমাটি অতিরিক্ত পরিশোধ হিসেবে যোগ হবে — বাকি ঋণ কমে যাবে। নিশ্চিত?'
-            : 'The member paid twice. Keeping both adds the second payment as an extra repayment — the remaining loan drops. Confirm?'}
+          {t('manager.keepBothWarning')}
         </Alert>
       </Modal>
     </Card>
@@ -207,10 +206,8 @@ export function ConflictsScreen() {
 
       {conflicts.length === 0 ? (
         <EmptyState
-          title={bn ? 'কোনো দ্বন্দ্ব নেই' : 'No conflicts'}
-          body={bn
-            ? 'দুই কর্মকর্তা একই সপ্তাহে একই সদস্যের জমা দিলে দ্বন্দ্ব তৈরি হয় — সিঙ্কের পর এখানে দেখা যাবে।'
-            : 'A conflict appears when two officers record the same member’s week — it shows here after sync.'}
+          title={t('manager.noConflicts')}
+          body={t('manager.noConflictsBody')}
         />
       ) : null}
 
@@ -220,7 +217,7 @@ export function ConflictsScreen() {
 
       {resolved.length ? (
         <div className="mt-5">
-          <h2 className="h6 mb-2">{bn ? 'সমাধান হয়েছে' : 'Resolved'}</h2>
+          <h2 className="h6 mb-2">{t('manager.resolvedHeading')}</h2>
           <div className="space-y-3">
             {resolved.map((c) => (
               <Card key={c.id} className="p-4">

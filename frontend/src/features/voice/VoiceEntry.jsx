@@ -127,7 +127,7 @@ export function VoiceEntry({ centreId }) {
           </button>
           <div className="min-w-0">
             <p className="sm font-medium text-ink" aria-live="polite">{statusLine}</p>
-            <p className="xs mt-0.5 text-muted">বলুন: {next.spoken}</p>
+            <p className="xs mt-0.5 text-muted">{t('officer.sayPrompt')} {next.spoken}</p>
             {pending.length ? (
               <Badge tone="neutral" className="mt-1">
                 {t('officer.pendingTranscription')} · {formatNumber(pending.length, lang)}
@@ -140,7 +140,7 @@ export function VoiceEntry({ centreId }) {
           <Textarea
             value={text}
             onChange={(e) => { setText(e.target.value); setOnlySamples(false); }}
-            placeholder="নমুনা বাক্য লিখুন…"
+            placeholder={t('officer.typeSample')}
             aria-label={t('officer.write')}
           />
           <div className="mt-2 flex flex-wrap gap-1.5">
@@ -152,7 +152,7 @@ export function VoiceEntry({ centreId }) {
           </div>
           {onlySamples ? <Alert tone="warning" className="mt-2">{t('officer.onlySamples')}</Alert> : null}
           <Button size="sm" className="mt-3" disabled={!text.trim()} onClick={submitText}>
-            জমা দিন
+            {t('officer.submit')}
           </Button>
         </div>
       )}
