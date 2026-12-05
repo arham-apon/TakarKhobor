@@ -1,7 +1,7 @@
 // Landing / about dictionary (bn + en). Screens use t('landing.<key>').
 // Merged over the base bn/en landing.* keys by src/lib/i18n/index.js.
 // Feature names in the about table are product names and stay as-is; the
-// "in the mockup" / "method" cells and all page copy translate.
+// "in the demo" / "method" cells and all page copy translate.
 export default {
   bn: {
     landing: {
@@ -11,7 +11,7 @@ export default {
       personaBorrowerBody: 'বাংলা পাসবই, QR স্ন্যাপশট, প্রিন্ট স্লিপ ও সিমুলেটেড ফোন।',
       open: 'খুলুন',
       /* Landing — hero */
-      heroBadge: 'নমুনা ডেটা · Round 1 মকআপ',
+      heroBadge: 'নমুনা ডেটা · Round 1 ডেমো',
       heroLine1: 'কাগজের পাসবই থেকে',
       heroLine2: 'বিশ্বাসযোগ্য ডিজিটাল খবর।',
       heroSub: 'টাকার খবর মাইক্রোফাইন্যান্স শাখার সংগ্রহ, সঞ্চয় ও পাসবইকে এক জায়গায় আনে — অফলাইনেও কাজ করে, সিঙ্ক হলেই সবাই একই হিসাব দেখে।',
@@ -49,13 +49,13 @@ export default {
       bandTamperBody: 'লেজার শুধু append; সংশোধন নতুন ইভেন্ট হিসেবে।',
       bandDisasterTitle: 'দুর্যোগ মোড',
       bandDisasterBody: 'বন্যা সতর্কতায় টোন, প্ল্যান ও ঝুঁকি বদলে যায়।',
-      footer: '© ২০২৬ টাকার খবর · MIT · frontend-only mockup',
+      footer: '© ২০২৬ টাকার খবর · MIT · frontend-only demo',
       /* About — page chrome */
       home: 'হোম',
-      aboutTitle: 'এই মকআপ কীভাবে কাজ করে',
+      aboutTitle: 'এই ডেমো কীভাবে কাজ করে',
       aboutSub: 'কোনটি আসল ফ্রন্টএন্ড লজিক, কোনটি পূর্বলিখিত সিমুলেশন — সম্পূর্ণ তালিকা।',
       colFeature: 'ফিচার',
-      colInMockup: 'মকআপে',
+      colInDemo: 'ডেমোতে',
       colMethod: 'পদ্ধতি',
       rulesTitle: 'চারটি নিয়ম',
       rule1: 'কিছুই ব্রাউজারের বাইরে যায় না — নেটওয়ার্ক, ডেটাবেস বা স্টোরেজ নেই।',
@@ -69,7 +69,7 @@ export default {
       exampleBadge: 'উদাহরণ',
       simulatedSmsBadge: 'সিমুলেটেড — আসল SMS পাঠানো হয়নি',
       clockNote: 'ডেমো ঘড়ি: সোমবার ২১ ডিসেম্বর ২০২৬, সকাল ৭:৩০ (Asia/Dhaka)। রিলোড করলে সব রিসেট।',
-      /* About — table "in the mockup" cells */
+      /* About — table "in the demo" cells */
       kindReal: 'আসল',
       kindScriptedAiChecks: 'স্ক্রিপ্টেড AI, আসল চেক',
       kindSimNetwork: 'সিমুলেটেড নেটওয়ার্ক, আসল স্টেট মেশিন',
@@ -118,7 +118,7 @@ export default {
       edActManager: 'শাখা ব্যবস্থাপক ড্যাশবোর্ড',
       edActBorrower: 'ঋণগ্রহীতা পাসবই ও ফোন',
       edActPassbook: 'নমুনা পাসবই দেখুন',
-      edActAbout: 'এই মকআপ যেভাবে কাজ করে →',
+      edActAbout: 'এই ডেমো যেভাবে কাজ করে →',
       edShowcaseTitle: 'মাঠ সংগ্রহ গ্রিড ও ৪-অবস্থার সিঙ্ক লাইট',
       edTapHint: 'নমুনা ডেটা — ট্যাপ করে অবস্থা বদলান, অথবা সব সিঙ্ক করুন।',
       edSyncAll: 'সব সিঙ্ক করুন',
@@ -150,7 +150,7 @@ export default {
       edLog2: 'PASS · কোনো ডাবল এন্ট্রি বা টাইপো নেই',
       edLog3: 'আমেনা খাতুন · সহায়তা প্রয়োজন (গত ৪ কিস্তির ২টি বকেয়া)',
       edLog4: 'VERIFIED ✓ · সব সংখ্যা লেজারের সাথে মিলেছে',
-      edBentoTag: 'নমুনা ডেটা — মকআপে পূর্বলিখিত AI আউটপুট ও লাইভ ফ্রন্টএন্ড হিসাব',
+      edBentoTag: 'নমুনা ডেটা — ডেমোতে পূর্বলিখিত AI আউটপুট ও লাইভ ফ্রন্টএন্ড হিসাব',
       edHowEyebrow: 'যেভাবে কাজ করে',
       edHowTitle: 'চার ধাপে সম্পূর্ণ চক্র',
       edStep1Num: '০১',
@@ -189,8 +189,9 @@ export default {
       edFootSections: 'বিভাগ',
       edFootLearn: 'আরও জানুন',
       edFootSamplePassbook: 'নমুনা পাসবই',
-      edFootDisclosure: 'এটি একটি স্ট্যাটিক, ফ্রন্টএন্ড-ভিত্তিক মকআপ। সকল তথ্য নমুনা ডেটা এবং ব্রাউজার মেমোরিতে সংরক্ষিত—রিলোড করলে রিসেট হয়।',
+      edFootDisclosure: 'এটি একটি স্ট্যাটিক, ফ্রন্টএন্ড-ভিত্তিক ডেমো। সকল তথ্য নমুনা ডেটা এবং ব্রাউজার মেমোরিতে সংরক্ষিত—রিলোড করলে রিসেট হয়।',
       edFootCredit: 'ছবি: প্রতীকী · AI-জেনারেটেড (Gemini)',
+      edPhotoAlt: 'পাসবই হাতে সদস্যরা — প্রতীকী ছবি',
     },
   },
   en: {
@@ -201,7 +202,7 @@ export default {
       personaBorrowerBody: 'Bangla passbook, QR snapshot, print slip and a simulated phone.',
       open: 'Open',
       /* Landing — hero */
-      heroBadge: 'Sample data · Round 1 mockup',
+      heroBadge: 'Sample data · Round 1 demo',
       heroLine1: 'From the paper passbook',
       heroLine2: 'to trustworthy digital news.',
       heroSub: 'TakarKhobor brings a microfinance branch’s collection, savings and passbook into one place — it works offline, and after sync everyone sees the same numbers.',
@@ -239,13 +240,13 @@ export default {
       bandTamperBody: 'The ledger is append-only; corrections are new events.',
       bandDisasterTitle: 'Disaster mode',
       bandDisasterBody: 'A flood warning changes the tone, the plan and the risk view.',
-      footer: '© 2026 TakarKhobor · MIT · frontend-only mockup',
+      footer: '© 2026 TakarKhobor · MIT · frontend-only demo',
       /* About — page chrome */
       home: 'Home',
-      aboutTitle: 'How this mockup works',
+      aboutTitle: 'How this demo works',
       aboutSub: 'Which parts are real frontend logic and which are pre-written simulation — the full list.',
       colFeature: 'Feature',
-      colInMockup: 'In the mockup',
+      colInDemo: 'In the demo',
       colMethod: 'Method',
       rulesTitle: 'Four rules',
       rule1: 'Nothing leaves the browser — no network, database or storage.',
@@ -259,7 +260,7 @@ export default {
       exampleBadge: 'Example',
       simulatedSmsBadge: 'Simulated — no real SMS was sent',
       clockNote: 'Demo clock: Monday 21 December 2026, 7:30 AM (Asia/Dhaka). Reload resets everything.',
-      /* About — table "in the mockup" cells */
+      /* About — table "in the demo" cells */
       kindReal: 'Real',
       kindScriptedAiChecks: 'Scripted AI, real checks',
       kindSimNetwork: 'Simulated network, real state machine',
@@ -308,7 +309,7 @@ export default {
       edActManager: 'Branch manager dashboard',
       edActBorrower: 'Borrower passbook & phone',
       edActPassbook: 'View a sample passbook',
-      edActAbout: 'How this mockup works →',
+      edActAbout: 'How this demo works →',
       edShowcaseTitle: 'Field collection grid & 4-state sync lights',
       edTapHint: 'Sample data — tap a tile to change its state, or sync all.',
       edSyncAll: 'Sync all',
@@ -340,7 +341,7 @@ export default {
       edLog2: 'PASS · no double entry or typo',
       edLog3: 'Amena Khatun · support needed (2 of last 4 instalments unpaid)',
       edLog4: 'VERIFIED ✓ · every number matches the ledger',
-      edBentoTag: 'Sample data — pre-written AI outputs plus live frontend maths in the mockup',
+      edBentoTag: 'Sample data — pre-written AI outputs plus live frontend maths in the demo',
       edHowEyebrow: 'How it works',
       edHowTitle: 'The full cycle in four steps',
       edStep1Num: '01',
@@ -379,8 +380,9 @@ export default {
       edFootSections: 'Sections',
       edFootLearn: 'Learn more',
       edFootSamplePassbook: 'Sample passbook',
-      edFootDisclosure: 'This is a static, frontend-only mockup. All data is sample data held in browser memory — it resets on reload.',
+      edFootDisclosure: 'This is a static, frontend-only demo. All data is sample data held in browser memory — it resets on reload.',
       edFootCredit: 'Photos: illustrative · AI-generated (Gemini)',
+      edPhotoAlt: 'Members holding passbooks — illustrative photo',
     },
   },
 };

@@ -15,7 +15,7 @@ export function EditorialPhotoBand() {
     >
       <img
         src="/img/hero-group.jpg"
-        alt={t('landing.edFootCredit')}
+        alt={t('landing.edPhotoAlt')}
         className="absolute inset-0 h-full w-full object-cover"
         style={{ objectPosition: 'center 32%', filter: 'saturate(0.95)' }}
       />
@@ -24,9 +24,6 @@ export function EditorialPhotoBand() {
         style={{ background: 'linear-gradient(to bottom, var(--color-page) 0%, rgba(245,245,245,0) 22%, rgba(245,245,245,0) 78%, var(--color-page) 100%)' }}
       />
       <div className="absolute inset-0 bg-teal/10" />
-      <span className="xs absolute bottom-3 right-4 rounded-full bg-band/60 px-3 py-1 text-cream">
-        {t('landing.edFootCredit')}
-      </span>
     </motion.section>
   );
 }

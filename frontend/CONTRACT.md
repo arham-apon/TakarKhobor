@@ -1,4 +1,4 @@
-# TakarKhobor mockup — screen-builder contract
+# TakarKhobor demo — screen-builder contract
 
 Everything below already exists and MUST be reused. Do not modify shared files
 (`src/components`, `src/data`, `src/domain`, `src/store`, `src/mock`, `src/app`, `src/lib`).

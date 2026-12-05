@@ -36,6 +36,6 @@ Every player labels them: "নমুনা অডিও — ডেমো টো�
 The full message text is always shown beside the player.
 
 ## AI-assisted creation disclosure (rule 7.2)
-The mockup code and fixture data were authored with an AI coding assistant (DeepSeek Harness /
+The demo code and fixture data were authored with an AI coding assistant (DeepSeek Harness /
 DeepSeek model). No AI service is called at runtime; no AI-generated media is used except the
 locally synthesized demo tones described above.

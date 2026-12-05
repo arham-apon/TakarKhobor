@@ -1,7 +1,7 @@
 import { Info } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-/** Permanent global mockup banner (plan rule 3). */
+/** Permanent global demo banner (plan rule 3). */
 export function Banner() {
   const { t } = useTranslation();
   return (

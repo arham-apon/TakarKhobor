@@ -1,6 +1,6 @@
-# Mockup scope (plan 1.1)
+# Demo scope (plan 1.1)
 
-**Core flow the mockup proves without help:** officer records payments offline → they sync →
+**Core flow the demo proves without help:** officer records payments offline → they sync →
 borrower gets a receipt and sees her passbook → manager sees who needs support and why.
 
 **Supporting flows:** voice entry with name disambiguation, conflicts, Entry Guard, Cash Match,
@@ -11,7 +11,7 @@ between reloads, no real multi-device sync.
 
 ## Simulation method per feature
 
-| # | Feature | In the mockup it is… | Method |
+| # | Feature | In the demo it is… | Method |
 |---|---|---|---|
 | 1 | One-tap collection | Real | in-memory event log; balances recompute |
 | 2 | Voice & text entry | Scripted AI, real checks | pre-written transcripts; name/amount checks live |

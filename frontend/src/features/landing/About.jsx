@@ -42,7 +42,7 @@ export function About() {
       <Card className="overflow-x-auto p-0">
         <table className="tbl">
           <thead>
-            <tr><th>#</th><th>{t('landing.colFeature')}</th><th>{t('landing.colInMockup')}</th><th>{t('landing.colMethod')}</th></tr>
+            <tr><th>#</th><th>{t('landing.colFeature')}</th><th>{t('landing.colInDemo')}</th><th>{t('landing.colMethod')}</th></tr>
           </thead>
           <tbody>
             {ROWS.map(({ n, name, kind, method }) => (

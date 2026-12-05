@@ -1,8 +1,8 @@
-# টাকার খবর — TakarKhobor (frontend-only demo mockup)
+# টাকার খবর — TakarKhobor (frontend-only demo demo)
 
-A static, frontend-only mockup for Round 1. **All data is synthetic and lives in browser memory;
+A static, frontend-only demo for Round 1. **All data is synthetic and lives in browser memory;
 it resets on reload. There is no server, database or AI in this submission.** Built to
-`plan/TAKARKHOBOR_FRONTEND_MOCKUP_PLAN.md` (functional spec) and `plan/Organic-demo-websites.pdf`
+`plan/TAKARKHOBOR_FRONTEND_DEMO_PLAN.md` (functional spec) and `plan/Organic-demo-websites.pdf`
 (TypeUI Organic visual design system).
 
 ## Run locally
@@ -53,7 +53,7 @@ See `docs/rulebook-guardrails.md`.
 Groq (gpt-oss-120b/20b, Whisper), Google Gemini (fallback text + TTS), OpenRouter/Mistral (fallback),
 Edge neural Bangla voice, scikit-learn, LangChain.js, LangGraph.js. **None are used or installed here.**
 
-## AI tools used to build this mockup (rule 7.2)
+## AI tools used to build this demo (rule 7.2)
 
 Code and fixture data authored with an AI coding assistant (DeepSeek Harness / DeepSeek model).
 Audio: the two clips in `public/audio/` are **locally synthesized demo tones** (no human voice, no AI

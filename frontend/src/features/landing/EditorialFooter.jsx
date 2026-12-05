@@ -49,8 +49,7 @@ export function EditorialFooter() {
         </div>
       </div>
       <div className="hairline-t mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-2 px-4 py-4">
-        <p className="xs text-muted">© ২০২৬ টাকার খবর · MIT · frontend-only mockup</p>
-        <p className="xs text-muted">{t('landing.edFootCredit')}</p>
+        <p className="xs text-muted">© ২০২৬ টাকার খবর · MIT · frontend-only demo</p>
       </div>
       {/* Oversized low-opacity wordmark clipped along the bottom edge */}
       <div aria-hidden="true" className="pointer-events-none relative h-[16vw] max-h-56 overflow-hidden">

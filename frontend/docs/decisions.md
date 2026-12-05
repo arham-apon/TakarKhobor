@@ -1,6 +1,6 @@
 # Decisions log
 
-- **2026-12-05 07:30 (Asia/Dhaka)** — Mockup built locally in `frontend/` only (no `apps/web`),
+- **2026-12-05 07:30 (Asia/Dhaka)** — Demo built locally in `frontend/` only (no `apps/web`),
   JavaScript + React + Tailwind v4, no TypeScript. All 20 features and all routes implemented.
 - Repo seam = `src/data/repo.js` (DemoRepo) + `src/data/hooks.js`; screens never import `src/mock`.
 - Allocation rule: a payment settles its tagged week first, excess spills oldest-first

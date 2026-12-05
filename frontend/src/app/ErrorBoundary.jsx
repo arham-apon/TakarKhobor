@@ -10,7 +10,7 @@ class ErrorBoundaryBase extends Component {
     return { error };
   }
   componentDidCatch(error) {
-    console.error('Mockup render error:', error);
+    console.error('Demo render error:', error);
   }
   render() {
     const { t } = this.props;

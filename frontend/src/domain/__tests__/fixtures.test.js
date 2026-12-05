@@ -62,7 +62,7 @@ describe('fixture topology and determinism', () => {
   });
 });
 
-describe('story-borrower arrears match hand calculations (docs/mockup-fixtures.md)', () => {
+describe('story-borrower arrears match hand calculations (docs/demo-fixtures.md)', () => {
   it('আমেনা PPPPPLSPSMSM short 300 → 1600', () => {
     expect(setup().account('b-01-04').arrears).toBe(1600);
   });

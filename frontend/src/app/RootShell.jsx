@@ -6,7 +6,7 @@ import { Toasts } from '@/components/Toasts';
 import { DirectorDrawer } from '@/features/director/DirectorDrawer';
 import { useStore } from '@/store';
 
-/** Global shell: permanent mockup banner, toasts, hidden Director. */
+/** Global shell: permanent demo banner, toasts, hidden Director. */
 export function RootShell() {
   const { pathname } = useLocation();
   const setPersona = useStore((s) => s.setPersona);
