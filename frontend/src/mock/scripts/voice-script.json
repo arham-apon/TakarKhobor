@@ -1,0 +1,7 @@
+[
+  { "id": "v1", "spoken": "রহিমা আজ পাঁচশো দিয়েছে, সঞ্চয় পঞ্চাশ", "transcript": "রহিমা আজ পাঁচশো দিয়েছে, সঞ্চয় পঞ্চাশ", "drafts": [ { "borrower_query": "রহিমা", "status": "paid_full", "paid_amount_bdt": 500, "savings_amount_bdt": 50, "stated_remaining_bdt": null } ] },
+  { "id": "v2", "spoken": "করিমা তিনশো দিয়েছে, দুইশো বাকি", "transcript": "করিমা তিনশো দিয়েছে, দুইশো বাকি", "drafts": [ { "borrower_query": "করিমা", "status": "paid_partial", "paid_amount_bdt": 300, "savings_amount_bdt": 0, "stated_remaining_bdt": 200 } ] },
+  { "id": "v3", "spoken": "আমেনা আসেনি, ফাতেমা পুরো দিয়েছে", "transcript": "আমেনা আসেনি, ফাতেমা পুরো দিয়েছে", "drafts": [ { "borrower_query": "আমেনা", "status": "missed", "paid_amount_bdt": 0, "savings_amount_bdt": 0, "stated_remaining_bdt": null }, { "borrower_query": "ফাতেমা", "status": "paid_full", "paid_amount_bdt": null, "savings_amount_bdt": 0, "stated_remaining_bdt": null } ] },
+  { "id": "v4", "spoken": "জোহরা পুরো দিয়েছে, তিনশো", "transcript": "জোহরা পুরো দিয়েছে, তিনশো", "drafts": [ { "borrower_query": "জোহরা", "status": "paid_full", "paid_amount_bdt": 300, "savings_amount_bdt": 0, "stated_remaining_bdt": null } ] },
+  { "id": "v5", "spoken": "Nasrin 200 dise", "transcript": "Nasrin 200 dise", "drafts": [ { "borrower_query": "Nasrin", "status": "paid_partial", "paid_amount_bdt": 200, "savings_amount_bdt": 0, "stated_remaining_bdt": null } ] }
+]

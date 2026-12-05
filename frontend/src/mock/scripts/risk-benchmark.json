@@ -1,0 +1,5 @@
+{
+  "labelBn": "উদাহরণ সংখ্যা — মডেল তৈরির পর আসল ফলাফল",
+  "precisionAt10": { "model": 0.7, "baseline": 0.4, "baselineRuleBn": "গত ২ কিস্তির ১টি বকেয়া" },
+  "leadTimeWeeks": { "model": 3, "baseline": 1 }
+}

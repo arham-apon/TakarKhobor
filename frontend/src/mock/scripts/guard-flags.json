@@ -1,0 +1,16 @@
+[
+  {
+    "id": "gf-m1", "layer": "model", "rule": "M_NIGHT_BURST", "eventId": null,
+    "borrowerId": null, "officerId": "u-shapla", "centreId": "c-04", "week": 0, "amount": 0,
+    "count": 24, "timeBn": "রাত ১১:৪০",
+    "reasonBn": "অল্প সময়ে অস্বাভাবিক বেশি এন্ট্রি", "reasonEn": "Unusually many entries in a short time",
+    "status": "open", "note": ""
+  },
+  {
+    "id": "gf-m2", "layer": "model", "rule": "M_AMOUNT_DRIFT", "eventId": null,
+    "borrowerId": null, "officerId": "u-shapla", "centreId": "c-04", "week": 0, "amount": 0,
+    "count": 0, "timeBn": "",
+    "reasonBn": "জমার পরিমাণে ধীরে ধীরে কমতির প্রবণতা", "reasonEn": "Slow downward drift in recorded amounts",
+    "status": "open", "note": ""
+  }
+]

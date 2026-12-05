@@ -1,0 +1,5 @@
+[
+  { "id": "u-rina", "role": "officer", "nameBn": "রিনা আক্তার", "nameEn": "Rina Akter", "centreIds": ["c-01", "c-02"], "deviceId": "phone-rina-01" },
+  { "id": "u-shapla", "role": "officer", "nameBn": "শাপলা বেগম", "nameEn": "Shapla Begum", "centreIds": ["c-03", "c-04"], "deviceId": "phone-shapla-02" },
+  { "id": "u-manager", "role": "manager", "nameBn": "আব্দুল হাই", "nameEn": "Abdul Hai", "centreIds": ["c-01", "c-02", "c-03", "c-04"], "deviceId": "laptop-manager-01" }
+]

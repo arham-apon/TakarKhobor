@@ -1,0 +1,43 @@
+{
+  "actions": ["collect", "home_visit", "reminder", "talk_manager", "welfare"],
+  "actionLabelsBn": {
+    "collect": "সংগ্রহ করুন",
+    "home_visit": "বাড়িতে যান",
+    "reminder": "মনে করিয়ে দিন",
+    "talk_manager": "ম্যানেজারের সাথে কথা",
+    "welfare": "খোঁজখবর নিন"
+  },
+  "A": {
+    "summaryBn": "কেন্দ্র ০১ (সকাল ৮:০০) তারপর কেন্দ্র ০২ (সকাল ১০:৩০); ৫ জন অগ্রাধিকার সদস্য।",
+    "centreOrder": ["c-01", "c-02"],
+    "items": [
+      { "borrowerId": "b-01-04", "action": "home_visit", "reasonBn": "টানা বকেয়া — বাড়িতে গিয়ে খোঁজ নিন" },
+      { "borrowerId": "b-01-03", "action": "reminder", "reasonBn": "আংশিক জমার বাকিটা মনে করিয়ে দিন" },
+      { "borrowerId": "b-01-05", "action": "talk_manager", "reasonBn": "দ্বন্দ্বের বিষয়টি ম্যানেজারকে জানান" },
+      { "borrowerId": "b-01-01", "action": "collect", "reasonBn": "নিয়মিত সদস্য — এক ট্যাপে সংগ্রহ" },
+      { "borrowerId": "b-02-01", "action": "collect", "reasonBn": "নিয়মিত সদস্য — এক ট্যাপে সংগ্রহ" }
+    ]
+  },
+  "B": {
+    "summaryBn": "কেন্দ্র ০১ তারপর ০২; করিমাকে আগে রাখা হয়েছে যাতে আংশিক বাকি দ্রুত মেলে।",
+    "centreOrder": ["c-01", "c-02"],
+    "items": [
+      { "borrowerId": "b-01-03", "action": "reminder", "reasonBn": "আগে করিমা: বাকি ২০০ টাকা আদায়ের সুযোগ" },
+      { "borrowerId": "b-01-04", "action": "home_visit", "reasonBn": "আমেনার বাড়িতে যাওয়ার আগে শাখায় খবর দিন" },
+      { "borrowerId": "b-01-01", "action": "collect", "reasonBn": "নিয়মিত সদস্য — দ্রুত সংগ্রহ" },
+      { "borrowerId": "b-01-05", "action": "talk_manager", "reasonBn": "সালমার দ্বন্দ্ব: ম্যানেজারের সিদ্ধান্ত লাগবে" },
+      { "borrowerId": "b-02-01", "action": "collect", "reasonBn": "নিয়মিত সদস্য — দ্রুত সংগ্রহ" }
+    ]
+  },
+  "C": {
+    "summaryBn": "বন্যা সতর্কতা: কেন্দ্র ০২ আগে; সেখানকার সব সদস্যের খোঁজখবর নিন।",
+    "centreOrder": ["c-02", "c-01"],
+    "disasterCentreId": "c-02",
+    "welfareForAllInDisasterCentre": true,
+    "items": [
+      { "borrowerId": "b-01-04", "action": "home_visit", "reasonBn": "টানা বকেয়া — বাড়িতে গিয়ে খোঁজ নিন" },
+      { "borrowerId": "b-01-03", "action": "reminder", "reasonBn": "আংশিক জমার বাকিটা মনে করিয়ে দিন" },
+      { "borrowerId": "b-01-05", "action": "talk_manager", "reasonBn": "দ্বন্দ্বের বিষয়টি ম্যানেজারকে জানান" }
+    ]
+  }
+}
