@@ -5,6 +5,7 @@ import { useStore } from '@/store';
 import { PillNavbar } from '@/features/landing/PillNavbar';
 import { AmbientLineArt } from '@/features/landing/AmbientLineArt';
 import { ExpandingHeroShowcase } from '@/features/landing/ExpandingHeroShowcase';
+import { EditorialPhotoBand } from '@/features/landing/EditorialPhotoBand';
 import { StickyRealitySplit } from '@/features/landing/StickyRealitySplit';
 import { AgenticProofBento } from '@/features/landing/AgenticProofBento';
 import { WorkflowSteps } from '@/features/landing/WorkflowSteps';
@@ -57,6 +58,7 @@ export function Landing() {
         </div>
       </section>
 
+      <EditorialPhotoBand />
       <StickyRealitySplit />
       <AgenticProofBento />
       <WorkflowSteps />
