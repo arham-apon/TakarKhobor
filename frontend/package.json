@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
+    "framer-motion": "^15.0.1",
     "i18next": "^27.2.11",
     "lucide-react": "^1.87.0",
     "qrcode.react": "^4.2.0",

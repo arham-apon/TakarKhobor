@@ -18,7 +18,7 @@ export function RootShell() {
   return (
     <div className="min-h-screen bg-page">
       <Banner />
-      <TopNav />
+      {pathname !== '/' && <TopNav />}
       <Outlet />
       <Toasts />
       <DirectorDrawer />
