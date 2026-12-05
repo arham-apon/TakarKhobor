@@ -65,18 +65,21 @@ export function Landing() {
         </div>
 
         {/* ---- Full-bleed photo fading up into the canvas ---- */}
-        <div className="relative h-[380px] sm:h-[500px]">
+        <div className="relative h-[420px] sm:h-[620px]">
           <img
-            src="/img/borrowers-group-hd.jpg"
+            src="/img/hero-group.jpg"
             alt="পাসবই হাতে সদস্যরা — প্রতীকী ছবি"
             className="absolute inset-0 h-full w-full object-cover"
-            style={{ filter: 'saturate(0.92)', objectPosition: 'center 22%' }}
+            style={{ filter: 'saturate(0.95)', objectPosition: 'center 40%' }}
           />
           <div
             className="absolute inset-0"
-            style={{ background: 'linear-gradient(to bottom, var(--color-page) 0%, rgba(245,245,245,0.6) 16%, rgba(245,245,245,0) 46%)' }}
+            style={{ background: 'linear-gradient(to bottom, var(--color-page) 0%, rgba(245,245,245,0.6) 14%, rgba(245,245,245,0) 44%)' }}
           />
           <div className="absolute inset-0 bg-teal/10" />
+          <span className="xs absolute bottom-2 right-3 rounded-full bg-band/60 px-3 py-1 text-cream">
+            প্রতীকী ছবি · AI-জেনারেটেড (Gemini)
+          </span>
         </div>
       </section>
 
