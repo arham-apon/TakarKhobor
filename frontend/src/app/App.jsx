@@ -24,6 +24,7 @@ import { BriefScreen } from '@/features/brief/BriefScreen';
 import { DisasterScreen } from '@/features/disaster/DisasterScreen';
 import { MessagesScreen } from '@/features/messages/MessagesScreen';
 import { ReportsScreen } from '@/features/reports/ReportsScreen';
+import { ReplanScreen } from '@/features/replan/ReplanScreen';
 
 export function AppRoutes() {
   return (
@@ -47,6 +48,7 @@ export function AppRoutes() {
               <Route path="/manager/disaster" element={<DisasterScreen />} />
               <Route path="/manager/messages" element={<MessagesScreen />} />
               <Route path="/manager/reports" element={<ReportsScreen />} />
+              <Route path="/manager/replan" element={<ReplanScreen />} />
             </Route>
             <Route element={<BorrowerLayout />}>
               <Route path="/p" element={<Lookup />} />

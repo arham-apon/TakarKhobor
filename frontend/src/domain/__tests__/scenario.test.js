@@ -104,7 +104,7 @@ describe('core demo scenario through the Repo seam', () => {
     expect(repo.verifyBrief().ok).toBe(false);
     const rows = repo.csvRows('2026-12');
     expect(rows.length).toBeGreaterThan(0);
-    expect(rows.every((r) => r[r.length - 1] === true)).toBe(true);
+    expect(rows.every((r) => r[12] === true)).toBe(true); // is_sample column
   });
 
   it('reset returns everything to the start state', () => {

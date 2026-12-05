@@ -17,6 +17,7 @@ const KIND_KEY = {
   reminder: 'kindReminder',
   disaster: 'kindDisaster',
   voice: 'kindVoice',
+  replan: 'kindReplan',
   balance_reply: 'kindBalanceReply',
   privacy_reply: 'kindPrivacyReply',
   usage_help: 'kindUsageHelp',

@@ -58,6 +58,19 @@ export const useStore = create((set, get) => ({
   setBrief(brief) {
     set((s) => ({ ...bump(s), serverSide: { ...s.serverSide, brief } }));
   },
+  /* ---- Feature #21: append-only amendments + proposals ---- */
+  addAmendment(amendment) {
+    set((s) => ({ ...bump(s), serverSide: { ...s.serverSide, amendments: [...s.serverSide.amendments, amendment] } }));
+  },
+  setProposals(proposals) {
+    set((s) => ({ ...bump(s), serverSide: { ...s.serverSide, proposals } }));
+  },
+  patchProposal(id, patch) {
+    set((s) => ({ ...bump(s), serverSide: { ...s.serverSide, proposals: s.serverSide.proposals.map((p) => (p.id === id ? { ...p, ...patch } : p)) } }));
+  },
+  setReplanCeiling(pct) {
+    set((s) => ({ ...bump(s), serverSide: { ...s.serverSide, replanCeilingPct: pct } }));
+  },
   revealNightBurst() {
     set((s) => ({ ...bump(s), serverSide: { ...s.serverSide, nightBurstRevealed: true } }));
   },

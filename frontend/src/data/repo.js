@@ -6,7 +6,7 @@
 import { useStore, effectiveConnectivity } from '@/store';
 import { nowISO, todayISO } from '@/lib/clock/demoClock';
 import { dateISO, formatDate, toAsciiDigits, toBnDigits } from '@/lib/bn';
-import { dueForWeek } from '@/domain/schedule';
+import { dueForWeek, dueDateForWeek } from '@/domain/schedule';
 import { deriveAccount, classifyAmount } from '@/domain/ledger';
 import { expectedCash, countTotal } from '@/domain/cash';
 import { branchKpis, weeklySeries } from '@/domain/kpi';
@@ -14,6 +14,11 @@ import { buildCorrection, resolutionEvents, nextId } from '@/domain/corrections'
 import { renderTemplate } from '@/domain/messages';
 import { encodeSnapshot, decodeSnapshot, snapshotItemsFromEvents, applySnapshot } from '@/domain/qr';
 import { buildCsv, CSV_COLUMNS } from '@/domain/csv';
+import {
+  effectiveSchedule, vouchersUsed, daysOverdue, loanClass, provisionRate,
+  voucherEligible, optionCashCost, expectedWeekCollection, greedySelect, priorityScore, llpScenario,
+} from '@/domain/replan';
+import replanClass from '@/mock/scripts/replan-class.json';
 import { parseBalanceCode } from '@/domain/normalize';
 import { runSync, nudgeSync } from '@/mock/engine/syncSimulator';
 import * as director from '@/mock/engine/director';
@@ -29,8 +34,21 @@ function uuid() {
   return globalThis.crypto?.randomUUID?.() ?? `tx-${nextId('u')}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
+function amendmentsFor(st, borrowerId) {
+  return st.serverSide.amendments.filter((a) => a.borrowerId === borrowerId);
+}
+
+/** Disaster holds live on the same amendment mechanism (type disaster_hold). */
 function pausedWeeksFor(st, borrowerId) {
-  return st.serverSide.pauses.filter((p) => p.borrowerId === borrowerId).flatMap((p) => p.weeks);
+  const revoked = new Set(st.serverSide.amendments.filter((a) => a.type === 'revocation').map((a) => a.targetId));
+  return amendmentsFor(st, borrowerId)
+    .filter((a) => a.type === 'disaster_hold' && a.status === 'approved' && !revoked.has(a.id))
+    .flatMap((a) => a.weeks);
+}
+
+/** ONE effective-schedule function: original schedule + amendments applied in order. */
+function effectiveScheduleFor(st, borrowerId) {
+  return effectiveSchedule(st.reference.schedules[borrowerId], amendmentsFor(st, borrowerId));
 }
 
 function accountsFor(st, view) {
@@ -40,7 +58,7 @@ function accountsFor(st, view) {
     const events = view === 'phone'
       ? repo.phoneEvents(b.id, 'rina')
       : st.serverLedger.filter((e) => e.borrowerId === b.id);
-    map[b.id] = deriveAccount(events, st.reference.schedules[b.id], st.reference.currentWeeks[b.id], { pausedWeeks: pausedWeeksFor(st, b.id) });
+    map[b.id] = deriveAccount(events, effectiveScheduleFor(st, b.id), st.reference.currentWeeks[b.id], { pausedWeeks: pausedWeeksFor(st, b.id) });
   }
   accountCache.rev = st.rev;
   accountCache.view = view;
@@ -232,12 +250,178 @@ export const repo = {
       .map((e) => {
         const b = st.reference.borrowerById[e.borrowerId];
         const queueItem = st.phones.rina.queue.find((q) => q.event.id === e.id);
+        const eff = effectiveScheduleFor(st, b.id);
+        const acc = repo.account(b.id, 'server');
+        const days = daysOverdue(acc, eff, st.reference.currentWeeks[b.id], todayISO());
+        const types = amendmentsFor(st, b.id).filter((a) => a.status === 'approved' && a.type !== 'revocation').map((a) => a.type);
         return [
           e.id, dateISO(e.recordedAt), st.reference.centreById[e.centreId].numberBn, b.id, b.nameBn, b.memberNo,
           e.week, e.type, e.amount, st.reference.userById[e.officerId].nameEn, e.source,
           queueItem ? queueItem.state : 'synced', true,
+          eff.replanned, types.join('|') || 'none', vouchersUsed(st.serverSide.amendments, b.id), days, loanClass(days),
         ];
       });
+  },
+
+  /* ---------- Feature #21: Kisti Sahayak ---------- */
+  replanClassFixture: () => replanClass,
+  amendments: () => useStore.getState().serverSide.amendments,
+  proposals: () => useStore.getState().serverSide.proposals,
+  replanCeiling: () => useStore.getState().serverSide.replanCeilingPct,
+  effectiveSchedule: (borrowerId) => effectiveScheduleFor(useStore.getState(), borrowerId),
+  vouchersUsed: (borrowerId) => vouchersUsed(useStore.getState().serverSide.amendments, borrowerId),
+
+  /** Build candidate list with pre-written class + deterministic gate/priority/option. */
+  replanCandidates() {
+    const st = useStore.getState();
+    const today = todayISO();
+    const disaster = st.serverSide.disasterEvents.filter((d) => !d.endedAt).map((d) => d.centreId);
+    const accounts = accountsFor(st, 'server');
+    const out = [];
+    for (const b of st.reference.borrowers) {
+      const cls = replanClass.classes[b.id];
+      if (!cls) continue;
+      if (disaster.includes(b.centreId)) continue; // disaster centres use the disaster hold
+      const acc = accounts[b.id];
+      const sched = st.reference.schedules[b.id];
+      const cw = st.reference.currentWeeks[b.id];
+      const eff = effectiveScheduleFor(st, b.id);
+      const openFlag = st.serverSide.guardFlags.some((f) => f.borrowerId === b.id && f.status === 'open');
+      // recent slip = trailing short/missed weeks; clean streak = paid weeks before them
+      let slip = 0;
+      for (let w = cw - 1; w >= 1; w -= 1) {
+        const row = acc.weeks[w - 1];
+        if (row && (row.status === 'partial' || row.status === 'missed')) slip += 1; else break;
+      }
+      let clean = 0;
+      for (let w = cw - 1 - slip; w >= 1; w -= 1) {
+        const row = acc.weeks[w - 1];
+        if (row && row.status === 'paid') clean += 1; else break;
+      }
+      const days = daysOverdue(acc, eff, cw, today);
+      const klass = loanClass(days);
+      const vouchers = vouchersUsed(st.serverSide.amendments, b.id);
+      const eligible = voucherEligible({ cleanStreak: clean, vouchers, arrears: acc.arrears, weekly: sched.weeklyInstalment, openFlag, inDisaster: false, slipWeeks: slip });
+      let option = null;
+      if (cls.class === 'temporary_shock' && eligible) {
+        option = { type: 'deferral_voucher', weeks: Array.from({ length: Math.min(2, Math.max(1, slip)) }, (_, i) => cw + i) };
+      } else if (cls.class === 'chronic_overload' || cls.class === 'uncertain') {
+        option = { type: 'step_down', startWeek: cw, weeks: 4, reduced: Math.round(sched.weeklyInstalment / 2), recovery: 'spread' };
+      }
+      const cashCost = option ? Object.values(optionCashCost(option, sched, cw)).reduce((a, v) => a + v, 0) : 0;
+      out.push({
+        borrowerId: b.id, class: cls.class, prob: cls.prob, reasonsBn: cls.reasonsBn, reasonsEn: cls.reasonsEn,
+        arrears: acc.arrears, days, loanClass: klass, provision: provisionRate(klass), vouchers, cleanStreak: clean, slipWeeks: slip,
+        openFlag, eligible, option, cashCost, schedule: sched, currentWeek: cw, remaining: acc.remaining,
+        priority: option ? priorityScore({ remaining: acc.remaining, days, prob: cls.prob, cashCost }) : 0,
+        blocked: cls.class === 'anomaly_review',
+      });
+    }
+    return out;
+  },
+
+  /** Greedy selection under the weekly ceiling; writes the proposals slice. */
+  generateProposals() {
+    const st = useStore.getState();
+    const accounts = accountsFor(st, 'server');
+    const expectedByWeek = {};
+    for (let off = 0; off < 4; off += 1) expectedByWeek[off] = expectedWeekCollection(st.reference, accounts, off);
+    const candidates = repo.replanCandidates();
+    const { accepted } = greedySelect(candidates, expectedByWeek, st.serverSide.replanCeilingPct);
+    const proposals = accepted.map((c, i) => ({
+      id: `rp-${i + 1}`, borrowerId: c.borrowerId, class: c.class, prob: c.prob,
+      reasonsBn: c.reasonsBn, reasonsEn: c.reasonsEn, option: c.option, status: c.blocked ? 'anomaly_review' : c.status,
+      priority: c.priority, days: c.days, loanClass: c.loanClass, arrears: c.arrears, cashCost: c.cashCost,
+      fieldNote: null, fieldReason: null, decisionNote: null, createdAt: nowISO(), amendmentId: null,
+    }));
+    useStore.getState().setProposals(proposals);
+    useStore.getState().markScript('replanGenerated');
+    return proposals;
+  },
+
+  replanBudget() {
+    const st = useStore.getState();
+    const accounts = accountsFor(st, 'server');
+    const expectedByWeek = {};
+    const deferred = {};
+    for (let off = 0; off < 4; off += 1) { expectedByWeek[off] = expectedWeekCollection(st.reference, accounts, off); deferred[off] = 0; }
+    const revoked = new Set(st.serverSide.amendments.filter((a) => a.type === 'revocation').map((a) => a.targetId));
+    for (const a of st.serverSide.amendments) {
+      if (a.status !== 'approved' || revoked.has(a.id) || a.type === 'disaster_hold' || a.type === 'revocation') continue;
+      const cw = st.reference.currentWeeks[a.borrowerId];
+      const cost = optionCashCost(a.type === 'deferral_voucher' ? { type: a.type, weeks: a.weeks } : { type: a.type, startWeek: a.startWeek, weeks: a.weeks, reduced: a.reduced }, st.reference.schedules[a.borrowerId], cw);
+      for (const [off, v] of Object.entries(cost)) deferred[off] = (deferred[off] || 0) + v;
+    }
+    const ceiling = st.serverSide.replanCeilingPct;
+    const weeks = [0, 1, 2, 3].map((off) => ({
+      off, expected: expectedByWeek[off], deferred: deferred[off],
+      pct: expectedByWeek[off] ? (deferred[off] / expectedByWeek[off]) * 100 : 0,
+      over: deferred[off] > expectedByWeek[off] * ceiling / 100,
+    }));
+    return { weeks, ceiling, activeReplans: st.serverSide.amendments.filter((a) => a.status === 'approved' && a.type !== 'revocation' && a.type !== 'disaster_hold' && !revoked.has(a.id)).length };
+  },
+
+  llpPreview() {
+    const st = useStore.getState();
+    const accounts = accountsFor(st, 'server');
+    const today = todayISO();
+    const rows = st.reference.borrowers.map((b) => {
+      const eff = effectiveScheduleFor(st, b.id);
+      const days = daysOverdue(accounts[b.id], eff, st.reference.currentWeeks[b.id], today);
+      return { remaining: accounts[b.id].remaining, days, replanned: eff.replanned };
+    });
+    return llpScenario(rows);
+  },
+
+  verifyProposal(id, reason, note) {
+    useStore.getState().patchProposal(id, { status: 'field_verified', fieldReason: reason, fieldNote: note || null });
+    useStore.getState().markScript('replanVerified');
+  },
+  changeTemplate(id, option) {
+    useStore.getState().patchProposal(id, { option });
+  },
+  rejectProposal(id, reason) {
+    useStore.getState().patchProposal(id, { status: 'rejected', decisionNote: reason });
+  },
+  approveProposal(id, recoveryOverride) {
+    const st = useStore.getState();
+    const p = st.serverSide.proposals.find((x) => x.id === id);
+    if (!p || !p.option || ['approved', 'rejected', 'expired'].includes(p.status)) return null;
+    const option = recoveryOverride ? { ...p.option, recovery: recoveryOverride } : p.option;
+    const amendment = {
+      id: `am-${st.serverSide.amendments.length + 1}`, type: option.type, borrowerId: p.borrowerId,
+      weeks: option.weeks || null, startWeek: option.startWeek ?? null, reduced: option.reduced ?? null,
+      recovery: option.recovery ?? null, status: 'approved', proposalId: p.id, approvedAt: nowISO(), note: p.decisionNote || '',
+    };
+    useStore.getState().addAmendment(amendment);
+    useStore.getState().patchProposal(id, { status: 'approved', amendmentId: amendment.id, option });
+    // simulated SMS (+ voice row if the borrower prefers voice)
+    const b = st.reference.borrowerById[p.borrowerId];
+    const eff = effectiveScheduleFor(useStore.getState(), p.borrowerId);
+    const acc = repo.account(p.borrowerId, 'server');
+    const template = option.type === 'deferral_voucher' ? 'REPLAN_VOUCHER' : 'REPLAN_STEPDOWN';
+    const slots = option.type === 'deferral_voucher'
+      ? { name: b.nameBn, date: formatDate(dueDateForWeek(eff, option.weeks[0]), 'bn', { withWeekday: false }), weeks: option.weeks.length, next_date: acc.nextDue ? formatDate(acc.nextDue.date, 'bn', { withWeekday: false }) : '—', amount: acc.nextDue?.amount || 0 }
+      : { name: b.nameBn, reduced: option.reduced, recovery_text: option.recovery === 'spread' ? 'পরবর্তী ৪ সপ্তাহ ১.৫ গুণ জমা' : 'শেষে ২টি অতিরিক্ত সপ্তাহ' };
+    const push = (channel, audio) => {
+      const n = useStore.getState().seq.message + 1;
+      useStore.getState().addMessage({ id: `m-${n}`, kind: 'replan', template, borrowerId: b.id, centreId: b.centreId, channel, textBn: renderTemplate(template, slots), relatedEventId: null, audio, createdAt: nowISO(), targetDateISO: todayISO(), simulated: true });
+    };
+    push(b.phoneType === 'none' ? 'slip' : 'sms', null);
+    if (b.messagePref === 'voice' || b.messagePref === 'both') push('voice', null);
+    useStore.getState().markScript('replanApproved');
+    nudgeSync(300);
+    return amendment;
+  },
+  revokeAmendment(amendmentId) {
+    const st = useStore.getState();
+    const target = st.serverSide.amendments.find((a) => a.id === amendmentId);
+    if (!target) return null;
+    const rev = { id: `am-${st.serverSide.amendments.length + 1}`, type: 'revocation', targetId: amendmentId, borrowerId: target.borrowerId, status: 'approved', approvedAt: nowISO(), note: 'রদ' };
+    useStore.getState().addAmendment(rev);
+    if (target.proposalId) useStore.getState().patchProposal(target.proposalId, { status: 'expired' });
+    nudgeSync(300);
+    return rev;
   },
 
   /* ---------- writes ---------- */
@@ -419,7 +603,11 @@ export const repo = {
     const st = useStore.getState();
     await new Promise((r) => setTimeout(r, st.network.speed === 'fast' ? 1000 : 2000));
     const numbers = repo.lastWeekNumbers();
-    const textBn = briefTemplate.sentences.map((s) => fillSlots(s, numbers)).join(' ');
+    const rb = repo.replanBudget();
+    numbers._raw.replanCount = rb.activeReplans;
+    numbers._raw.replanDeferred = rb.weeks[0].deferred;
+    const replanSentence = ` কিস্তি সহায়ক: ${toBnDigits(rb.activeReplans)}টি অনুমোদিত, ${toBnDigits(rb.weeks[0].deferred)} টাকা স্থগিত।`;
+    const textBn = briefTemplate.sentences.map((s) => fillSlots(s, numbers)).join(' ') + replanSentence;
     const brief = { id: `brief-${useStore.getState().seq.brief + 1}`, generatedAt: nowISO(), textBn, verified: true, wrong: false, numbers };
     useStore.getState().setBrief(brief);
     useStore.getState().markScript('brief');

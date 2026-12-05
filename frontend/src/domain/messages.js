@@ -27,6 +27,10 @@ export const TEMPLATES = {
     `এই নম্বর থেকে কোডটি মেলেনি। গোপনীয়তার জন্য নিজের নিবন্ধিত নম্বর থেকে পাঠান। ${SAMPLE}`,
   USAGE_HELP: () =>
     `ব্যালেন্স জানতে পাঠান: TK এবং ৪ সংখ্যার কোড। উদাহরণ: TK4821। ${SAMPLE}`,
+  REPLAN_VOUCHER: ({ name, date, weeks, next_date, amount }) =>
+    `${name}, আপনার ${date} তারিখের কিস্তি ${toBnDigits(weeks)} সপ্তাহ পিছানো হয়েছে। কোনো অতিরিক্ত চার্জ নেই। পরবর্তী কিস্তি: ${next_date}, ${formatMoney(amount)}। ${SAMPLE}`,
+  REPLAN_STEPDOWN: ({ name, reduced, recovery_text }) =>
+    `${name}, আগামী ৪ সপ্তাহ আপনার কিস্তি ${formatMoney(reduced)}। এরপর ${recovery_text}। মোট পরিশোধ একই থাকবে, কোনো অতিরিক্ত চার্জ নেই। ${SAMPLE}`,
 };
 
 export function renderTemplate(id, slots) {

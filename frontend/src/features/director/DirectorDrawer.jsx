@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Drawer } from '@/components/Overlays';
@@ -36,6 +36,8 @@ export function DirectorDrawer() {
   const net = useNetwork();
   const timings = useEntryTimings();
   const pushToast = useStore((s) => s.pushToast);
+  const ceiling = useStore((s) => s.serverSide.replanCeilingPct);
+  const [genStep, setGenStep] = useState(-1);
 
   useEffect(() => {
     if (params.get('director') === '1') setOpen(true);
@@ -126,6 +128,20 @@ export function DirectorDrawer() {
           </ul>
           <p className="xs mt-2 text-muted">{t('director.avgTime', { sec: bnDigits ? toBnDigits(avg) : avg })}</p>
           <p className="xs mt-1 text-muted">{t('director.windows', { count: bnDigits ? toBnDigits(windows) : windows })}</p>
+        </section>
+
+        <section>
+          <h4 className="h6 mb-2">{t('replan.title')}</h4>
+          <Button size="sm" variant="secondary" disabled={genStep >= 0} onClick={async () => {
+            for (let i = 0; i < 4; i += 1) { setGenStep(i); await new Promise((r) => setTimeout(r, 500)); }
+            repo.generateProposals();
+            setGenStep(-1);
+          }}>{t('replan.generate')}</Button>
+          {genStep >= 0 ? <p className="xs mt-2 text-brand-strong">{[t('replan.stepGather'), t('replan.stepClassify'), t('replan.stepRules'), t('replan.stepBudget')][genStep]}…</p> : null}
+          <div className="mt-3">
+            <label className="xs block text-muted">{t('replan.ceiling')}: {ceiling}</label>
+            <input type="range" min="1" max="20" value={ceiling} onChange={(e) => useStore.getState().setReplanCeiling(Number(e.target.value))} className="w-full accent-[#8e5e1f]" />
+          </div>
         </section>
 
         <section className="hairline-t pt-4">

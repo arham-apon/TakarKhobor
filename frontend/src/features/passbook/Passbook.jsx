@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { usePassbook, useRepo, useLang } from '@/data/hooks';
 import { formatMoney, formatDate, formatDateTime, formatNumber } from '@/lib/bn';
 import { weekStatusLabel } from '@/domain/ledger';
+import { dueForWeek } from '@/domain/schedule';
 import { Card } from '@/components/Card';
 import { Button } from '@/components/Button';
 import { Alert } from '@/components/Alert';
@@ -40,6 +41,8 @@ export function Passbook() {
   const centre = repo.reference().centreById[borrower.centreId];
   const currentWeek = repo.currentWeek(borrower.id);
   const weeks = account.weeks.filter((w) => w.week <= currentWeek);
+  const originalSchedule = schedule;
+  const replanned = repo.effectiveSchedule(borrower.id).replanned || repo.pausedWeeks(borrower.id).length > 0;
   const savings = events.filter((e) => e.type === 'savings_deposit');
   const lastUpdated = events.reduce((m, e) => (e.recordedAt > m ? e.recordedAt : m), events[0]?.recordedAt || '');
 
@@ -136,7 +139,7 @@ export function Passbook() {
                         </span>
                       ) : formatMoney(w.paid, lang)}
                     </td>
-                    <td><StatusChip status={w.status} label={weekStatusLabel(w.status, lang)} /></td>
+                    <td>{w.due === 0 ? <span className="badge badge-teal">{t('replan.deferredTile')}</span> : <StatusChip status={w.status} label={weekStatusLabel(w.status, lang)} />}</td>
                   </tr>
                 );
               })}
@@ -144,6 +147,23 @@ export function Passbook() {
           </table>
         </div>
       </Card>
+
+      {replanned ? (
+        <Card className="p-5">
+          <p className="sm font-medium text-success-strong">{t('replan.supportLine')}</p>
+          <details className="mt-2">
+            <summary className="sm cursor-pointer text-muted">{t('replan.prevSchedule')}</summary>
+            <table className="tbl mt-2">
+              <thead><tr><th>{t('replan.week')}</th><th>{t('replan.before')}</th></tr></thead>
+              <tbody>
+                {weeks.map((w) => (
+                  <tr key={w.week}><td>{formatNumber(w.week, lang)}</td><td>{formatMoney(dueForWeek(originalSchedule, w.week), lang)}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </details>
+        </Card>
+      ) : null}
 
       <Card className="p-5">
         <details>

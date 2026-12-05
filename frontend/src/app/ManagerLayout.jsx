@@ -1,6 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { LayoutDashboard, Radar, ShieldCheck, GitCompare, FileText, CloudRain, MessageSquare, Download } from 'lucide-react';
+import { LayoutDashboard, Radar, ShieldCheck, GitCompare, FileText, CloudRain, MessageSquare, Download, HeartHandshake } from 'lucide-react';
 
 
 export function ManagerLayout() {
@@ -14,6 +14,7 @@ export function ManagerLayout() {
     { to: '/manager/disaster', label: t('nav.disaster'), Icon: CloudRain },
     { to: '/manager/messages', label: t('nav.messages'), Icon: MessageSquare },
     { to: '/manager/reports', label: t('nav.reports'), Icon: Download },
+    { to: '/manager/replan', label: t('replan.title'), Icon: HeartHandshake },
   ];
   return (
     <div>

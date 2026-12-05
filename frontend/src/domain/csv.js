@@ -16,4 +16,5 @@ export function buildCsv(headers, rows) {
 export const CSV_COLUMNS = [
   'entry_id', 'date', 'centre', 'borrower_id', 'borrower_name', 'member_no', 'week',
   'entry_type', 'amount_bdt', 'officer', 'source', 'sync_state', 'is_sample',
+  'replanned', 'replan_type', 'vouchers_used', 'days_overdue', 'loan_class',
 ];

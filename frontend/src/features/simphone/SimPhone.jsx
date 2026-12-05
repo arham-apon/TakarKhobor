@@ -13,6 +13,7 @@ import { AudioPlayer } from '@/components/Media';
 /** Inbox kind → dictionary key under borrower.* (plan 6.3). */
 const KIND_KEY = {
   receipt: 'kindReceipt',
+  replan: 'kindReplan',
   reminder: 'kindReminder',
   disaster: 'kindDisaster',
   balance_reply: 'kindBalanceReply',

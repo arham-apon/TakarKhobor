@@ -37,6 +37,8 @@ function BorrowerTile({ borrower, today, queue, planIds, onFull, onMissed, onKey
   const cw = repo.currentWeek(borrower.id);
   const weekRow = acc ? acc.weeks[cw - 1] : null;
   const due = weekRow ? weekRow.due : 0;
+  // Feature #21: a deferred/paused week has no due and no "missed" swipe.
+  const deferred = Boolean(weekRow && weekRow.due === 0);
   const arrears = acc ? acc.arrears : 0;
   const items = queue.filter((q) => q.event.borrowerId === borrower.id);
   const todays = items.filter((q) => q.state !== 'discarded' && dateISO(q.event.recordedAt) === today);
@@ -84,7 +86,7 @@ function BorrowerTile({ borrower, today, queue, planIds, onFull, onMissed, onKey
     setDx(0);
     if (g.consumed) return;
     if (ddx < -60 && Math.abs(ddy) < 60) {
-      onMissed(borrower, 'swipe');
+      if (!deferred) onMissed(borrower, 'swipe');
       return;
     }
     if (!g.moved) {
@@ -125,9 +127,13 @@ function BorrowerTile({ borrower, today, queue, planIds, onFull, onMissed, onKey
             </div>
             <p className="xs truncate text-muted">{t('common.guardian')}: {bn ? borrower.guardianBn : borrower.guardianEn}</p>
             <div className="mt-1 flex flex-wrap items-center gap-1.5">
-              <span className="sm font-medium text-ink">{formatMoney(due, lang)}</span>
+              {deferred ? (
+                <Badge tone="teal">{t('replan.deferredTile')}</Badge>
+              ) : (
+                <span className="sm font-medium text-ink">{formatMoney(due, lang)}</span>
+              )}
               {arrears > 0 ? <Badge tone="warning">{t('common.arrears')} {formatMoney(arrears, lang)}</Badge> : null}
-              {weekRow ? <StatusChip status={weekRow.status} label={weekStatusLabel(weekRow.status, lang)} /> : null}
+              {weekRow && !deferred ? <StatusChip status={weekRow.status} label={weekStatusLabel(weekRow.status, lang)} /> : null}
               {planIds.has(borrower.id) ? <Badge tone="brand"><MapPin size={11} /> {t('officer.planBadge')}</Badge> : null}
             </div>
             <div className="mt-1">
@@ -145,9 +151,11 @@ function BorrowerTile({ borrower, today, queue, planIds, onFull, onMissed, onKey
               <Button size="sm" variant="secondary" block onPointerDown={stop} onKeyDown={stop} onClick={() => onKeypad(borrower, performance.now())}>
                 {t('officer.partial')}
               </Button>
-              <Button size="sm" variant="outline" block onPointerDown={stop} onKeyDown={stop} onClick={() => onMissed(borrower, 'button')}>
-                {t('officer.swipeMissed')}
-              </Button>
+              {!deferred ? (
+                <Button size="sm" variant="outline" block onPointerDown={stop} onKeyDown={stop} onClick={() => onMissed(borrower, 'button')}>
+                  {t('officer.swipeMissed')}
+                </Button>
+              ) : null}
             </>
           )}
         </div>
@@ -227,7 +235,7 @@ export function CollectionGrid() {
 
   const handleFull = (b, startedAt) => {
     const timingMs = Math.round(performance.now() - startedAt);
-    const due = dueForWeek(repo.schedule(b.id), repo.currentWeek(b.id), repo.pausedWeeks(b.id));
+    const due = dueForWeek(repo.effectiveSchedule(b.id), repo.currentWeek(b.id), repo.pausedWeeks(b.id));
     const acc = repo.account(b.id, 'phone');
     const res = repo.recordEntry({ borrowerId: b.id, amount: due, source: 'tap', timingMs });
     if (res.error) {
@@ -319,7 +327,7 @@ export function CollectionGrid() {
 
   const keypadBorrower = keypadFor ? repo.borrower(keypadFor.id) : null;
   const keypadDue = keypadBorrower
-    ? dueForWeek(repo.schedule(keypadBorrower.id), repo.currentWeek(keypadBorrower.id), repo.pausedWeeks(keypadBorrower.id))
+    ? dueForWeek(repo.effectiveSchedule(keypadBorrower.id), repo.currentWeek(keypadBorrower.id), repo.pausedWeeks(keypadBorrower.id))
     : 0;
   const keypadArrears = keypadBorrower ? repo.account(keypadBorrower.id, 'phone').arrears : 0;
   const keypadWeekly = keypadBorrower ? repo.schedule(keypadBorrower.id).weeklyInstalment : 0;

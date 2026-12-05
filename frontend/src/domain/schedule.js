@@ -26,7 +26,11 @@ export function computeSchedule(principal, firstDueDate) {
 
 export function dueForWeek(schedule, week, pausedWeeks = []) {
   if (pausedWeeks.includes(week)) return 0;
-  if (week > schedule.weeks) return schedule.weeklyInstalment; // paused dues moved to the end
+  // Re-plan amendments override individual weeks (deferred = 0, step-down = reduced).
+  if (schedule.dueByWeek && Object.prototype.hasOwnProperty.call(schedule.dueByWeek, week)) {
+    return schedule.dueByWeek[week];
+  }
+  if (week > schedule.weeks) return schedule.weeklyInstalment; // paused/re-planned dues moved to the end
   return week === schedule.weeks ? schedule.finalInstalment : schedule.weeklyInstalment;
 }
 

@@ -98,7 +98,7 @@ export function createReminders() {
       const inDisaster = disaster.includes(centre.id);
       // Disaster centres get support/pause messages; other centres only if they meet tomorrow.
       if (!inDisaster && centre.weekday !== weekday) continue;
-      const pause = st.serverSide.pauses.find((p) => p.borrowerId === b.id);
+      const pause = st.serverSide.amendments.find((a) => a.type === 'disaster_hold' && a.borrowerId === b.id && a.status === 'approved');
       const template = inDisaster ? (pause ? 'DISASTER_PAUSE' : 'DISASTER_SUPPORT') : 'REMIND_DUE';
       const dup = st.serverSide.messages.some((m) => m.borrowerId === b.id && m.template === template && m.targetDateISO === tomorrow);
       if (dup) continue;
@@ -138,7 +138,10 @@ export function approvePauses(borrowerIds) {
       weeks: Array.from({ length: count }, (_, k) => cw + k), weeksCount: count, approvedAt: nowISO(), note: 'বন্যার কারণে বিরতি',
     };
   });
-  st.addPauses(pauses);
+  // Feature #21: disaster pauses live on the same append-only amendment mechanism.
+  for (const p of pauses) {
+    st.addAmendment({ id: `am-${st.serverSide.amendments.length + 1}`, type: 'disaster_hold', borrowerId: p.borrowerId, weeks: p.weeks, status: 'approved', approvedAt: p.approvedAt, note: p.note, proposalId: null });
+  }
   st.markScript('pauses');
   st.pushToast({ kind: 'success', textBn: `${pauses.length} জনের কিস্তি বিরতি অনুমোদিত` });
   return pauses;

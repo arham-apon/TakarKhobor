@@ -1,0 +1,32 @@
+{
+  "labelBn": "ডেমো: পূর্বলিখিত AI শ্রেণিবিভাগ",
+  "classes": {
+    "b-01-26": { "class": "temporary_shock", "prob": 0.86, "reasonsBn": ["আগে ১৪ সপ্তাহ নিয়মিত, হঠাৎ ১ সপ্তাহ আংশিক", "কেন্দ্রের অন্য সদস্যরা স্বাভাবিক জমা দিচ্ছে"], "reasonsEn": ["14 regular weeks then a sudden 1-week partial dip", "Centre neighbours are paying normally"] },
+    "b-01-27": { "class": "temporary_shock", "prob": 0.82, "reasonsBn": ["আগে ১৪ সপ্তাহ নিয়মিত, হঠাৎ ১ সপ্তাহ আংশিক"], "reasonsEn": ["14 regular weeks then a sudden 1-week partial dip"] },
+    "b-01-28": { "class": "temporary_shock", "prob": 0.81, "reasonsBn": ["আগে ১৪ সপ্তাহ নিয়মিত, হঠাৎ ১ সপ্তাহ আংশিক"], "reasonsEn": ["14 regular weeks then a sudden 1-week partial dip"] },
+    "b-01-29": { "class": "temporary_shock", "prob": 0.8, "reasonsBn": ["আগে ১৪ সপ্তাহ নিয়মিত, হঠাৎ ১ সপ্তাহ আংশিক"], "reasonsEn": ["14 regular weeks then a sudden 1-week partial dip"] },
+    "b-01-30": { "class": "temporary_shock", "prob": 0.8, "reasonsBn": ["আগে ১৪ সপ্তাহ নিয়মিত, হঠাৎ ১ সপ্তাহ আংশিক"], "reasonsEn": ["14 regular weeks then a sudden 1-week partial dip"] },
+    "b-01-31": { "class": "temporary_shock", "prob": 0.79, "reasonsBn": ["আগে ১৪ সপ্তাহ নিয়মিত, হঠাৎ ১ সপ্তাহ আংশিক"], "reasonsEn": ["14 regular weeks then a sudden 1-week partial dip"] },
+    "b-01-32": { "class": "temporary_shock", "prob": 0.78, "reasonsBn": ["আগে ১৪ সপ্তাহ নিয়মিত, হঠাৎ ১ সপ্তাহ আংশিক"], "reasonsEn": ["14 regular weeks then a sudden 1-week partial dip"] },
+    "b-01-33": { "class": "temporary_shock", "prob": 0.78, "reasonsBn": ["আগে ১৪ সপ্তাহ নিয়মিত, হঠাৎ ১ সপ্তাহ আংশিক"], "reasonsEn": ["14 regular weeks then a sudden 1-week partial dip"] },
+    "b-01-34": { "class": "temporary_shock", "prob": 0.77, "reasonsBn": ["আগে ১৪ সপ্তাহ নিয়মিত, হঠাৎ ১ সপ্তাহ আংশিক"], "reasonsEn": ["14 regular weeks then a sudden 1-week partial dip"] },
+    "b-01-35": { "class": "temporary_shock", "prob": 0.76, "reasonsBn": ["আগে ১৪ সপ্তাহ নিয়মিত, হঠাৎ ১ সপ্তাহ আংশিক"], "reasonsEn": ["14 regular weeks then a sudden 1-week partial dip"] },
+    "b-01-36": { "class": "temporary_shock", "prob": 0.75, "reasonsBn": ["আগে ১৪ সপ্তাহ নিয়মিত, হঠাৎ ১ সপ্তাহ আংশিক"], "reasonsEn": ["14 regular weeks then a sudden 1-week partial dip"] },
+    "b-01-37": { "class": "temporary_shock", "prob": 0.75, "reasonsBn": ["আগে ১৪ সপ্তাহ নিয়মিত, হঠাৎ ১ সপ্তাহ আংশিক"], "reasonsEn": ["14 regular weeks then a sudden 1-week partial dip"] },
+    "b-01-04": { "class": "chronic_overload", "prob": 0.18, "reasonsBn": ["জমার পরিমাণ কয়েক সপ্তাহ ধরে কমছে", "প্রতি ২ সপ্তাহে একবার কম জমা — অন্য ঋণের চাপ থাকতে পারে"], "reasonsEn": ["Payments falling for several weeks", "A short payment every 2nd week — may suggest extra repayment pressure"] },
+    "b-01-07": { "class": "uncertain", "prob": 0.45, "reasonsBn": ["চিত্র অস্পষ্ট — মাঠকর্মী যাচাই করবেন"], "reasonsEn": ["Unclear pattern — field officer to verify"] },
+    "b-02-02": { "class": "uncertain", "prob": 0.4, "reasonsBn": ["বন্যা-প্রবণ এলাকায় অনিয়মিত — যাচাই প্রয়োজন"], "reasonsEn": ["Irregular in a flood-prone area — verification needed"] },
+    "b-01-11": { "class": "uncertain", "prob": 0.35, "reasonsBn": ["গত সপ্তাহে ভাউচার পেয়েছেন — আবার যাচাই করুন"], "reasonsEn": ["Received a voucher last week — re-verify"] },
+    "b-01-15": { "class": "uncertain", "prob": 0.35, "reasonsBn": ["গত সপ্তাহে ভাউচার পেয়েছেন — আবার যাচাই করুন"], "reasonsEn": ["Received a voucher last week — re-verify"] },
+    "b-02-03": { "class": "uncertain", "prob": 0.4, "reasonsBn": ["বন্যার সপ্তাহে বকেয়া — যাচাই প্রয়োজন"], "reasonsEn": ["Arrears in flood weeks — verification needed"] },
+    "b-02-04": { "class": "uncertain", "prob": 0.4, "reasonsBn": ["বন্যার সপ্তাহে বকেয়া — যাচাই প্রয়োজন"], "reasonsEn": ["Arrears in flood weeks — verification needed"] },
+    "b-02-05": { "class": "uncertain", "prob": 0.38, "reasonsBn": ["চিত্র অস্পষ্ট — মাঠকর্মী যাচাই করবেন"], "reasonsEn": ["Unclear pattern — field officer to verify"] },
+    "b-02-06": { "class": "uncertain", "prob": 0.38, "reasonsBn": ["চিত্র অস্পষ্ট — মাঠকর্মী যাচাই করবেন"], "reasonsEn": ["Unclear pattern — field officer to verify"] },
+    "b-03-05": { "class": "uncertain", "prob": 0.36, "reasonsBn": ["দুটি আংশিক জমা — যাচাই প্রয়োজন"], "reasonsEn": ["Two partial payments — verification needed"] },
+    "b-03-10": { "class": "uncertain", "prob": 0.34, "reasonsBn": ["একটি দেরিতে জমা — যাচাই প্রয়োজন"], "reasonsEn": ["One late payment — verification needed"] },
+    "b-04-07": { "class": "uncertain", "prob": 0.36, "reasonsBn": ["শুরুর দিকে বকেয়া, পরে নিয়মিত — যাচাই করুন"], "reasonsEn": ["Early arrears then regular — verify"] },
+    "b-04-14": { "class": "uncertain", "prob": 0.4, "reasonsBn": ["দুটি আংশিক জমা — যাচাই প্রয়োজন"], "reasonsEn": ["Two partial payments — verification needed"] },
+    "b-01-20": { "class": "uncertain", "prob": 0.34, "reasonsBn": ["একটি দেরিতে ও একটি আংশিক — যাচাই করুন"], "reasonsEn": ["One late and one partial — verify"] },
+    "b-01-06": { "class": "anomaly_review", "prob": 0.0, "reasonsBn": ["খোলা এন্ট্রি গার্ড ফ্ল্যাগ — আগে এন্ট্রি যাচাই"], "reasonsEn": ["Open Entry Guard flag — verify entries first"] }
+  }
+}

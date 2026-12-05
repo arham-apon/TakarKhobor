@@ -7,9 +7,9 @@ import {
 import { Card } from '@/components/Card';
 import { Badge } from '@/components/Badge';
 import { SampleTag } from '@/components/Labels';
-import { PageHeader, StatCard } from '@/components/Display';
+import { PageHeader, StatCard, ProgressBar } from '@/components/Display';
 import {
-  useKpis, useWeeklySeries, useCashGaps, useBrief, useReference, useDemoNow, useLang,
+  useKpis, useWeeklySeries, useCashGaps, useBrief, useReference, useDemoNow, useLang, useRepo,
 } from '@/data/hooks';
 import {
   formatMoney, formatNumber, formatPercent, formatDate, formatTime, formatDateTime,
@@ -84,6 +84,10 @@ export function Dashboard() {
     .map((id) => reference.centreById[id]?.numberBn)
     .filter(Boolean);
 
+  const repo = useRepo();
+  const replanBudget = repo.replanBudget();
+  const llp = repo.llpPreview();
+
   return (
     <div>
       <PageHeader
@@ -150,6 +154,35 @@ export function Dashboard() {
             {t('manager.floodFeedNote')}
           </p>
         </Link>
+      </div>
+
+      {/* Feature #21: weekly deferral budget + loan-class/provision (estimate). */}
+      <div className="mt-3 grid gap-3 lg:grid-cols-2">
+        <Card className="p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="h6">{t('replan.budgetCardTitle')}</h2>
+            <span className="xs text-muted">{t('replan.activeReplans')}: {formatNumber(replanBudget.activeReplans, lang)}</span>
+          </div>
+          {replanBudget.weeks.map((w) => (
+            <div key={w.off} className="mt-2">
+              <div className="xs flex justify-between text-muted">
+                <span>{t('replan.deferredThisWeek', { pct: formatNumber(w.pct.toFixed(1), lang) })}</span>
+                <span className={w.over ? 'text-warning-strong' : 'text-success-strong'}>{w.over ? t('replan.budgetOver') : t('replan.budgetSafe')}</span>
+              </div>
+              <ProgressBar value={w.pct} max={Math.max(replanBudget.ceiling, w.pct)} tone={w.over ? 'warning' : 'teal'} />
+            </div>
+          ))}
+        </Card>
+        <Card className="p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="h6">{t('replan.provisionCardTitle')}</h2>
+            <span className="badge badge-warning">{t('replan.estimateLabel')}</span>
+          </div>
+          <p className="sm mt-2 text-body">
+            {formatMoney(llp.current, lang)} → {formatMoney(llp.without, lang)} / {formatMoney(llp.withPlan, lang)}
+          </p>
+          <p className="xs mt-1 text-muted">{t('replan.totalUnchanged')} · {t('replan.arrearsStay')}</p>
+        </Card>
       </div>
 
       {/* Charts: arrears by centre + weekly collection rate (theme colours). */}

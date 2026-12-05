@@ -5,16 +5,59 @@ import { Card } from '@/components/Card';
 import { Button } from '@/components/Button';
 import { Badge } from '@/components/Badge';
 import { Alert } from '@/components/Alert';
-import { Select } from '@/components/Fields';
+import { Select, Textarea } from '@/components/Fields';
 import { PageHeader, Avatar } from '@/components/Display';
 import { SampleTag, DemoLabel } from '@/components/Labels';
 import {
   useRepo, usePlan, useDisasterCentreIds, useEffectiveNetwork, useCentres,
-  useBorrowers, useDemoNow, useLang,
+  useBorrowers, useDemoNow, useLang, useProposals,
 } from '@/data/hooks';
 import { dateISO, formatTime, formatNumber } from '@/lib/bn';
 
 const STEPS = ['planStepData', 'planStepDraft', 'planStepVerify', 'planStepAwait'];
+
+function ReplanVerifyList({ repo, t }) {
+  const proposals = useProposals();
+  const uncertain = proposals.filter((p) => p.class === 'uncertain' && p.option);
+  if (!uncertain.length) return null;
+  return (
+    <div className="mb-4 space-y-2">
+      <p className="h6">{t('replan.verifyTitle')}</p>
+      {uncertain.map((p) => <ReplanVerifyRow key={p.id} proposal={p} repo={repo} t={t} />)}
+    </div>
+  );
+}
+
+/** Feature #21: field verification row for an "uncertain" re-plan proposal. */
+function ReplanVerifyRow({ proposal, repo, t }) {
+  const [reason, setReason] = useState('illness');
+  const [note, setNote] = useState('');
+  const b = repo.borrower(proposal.borrowerId);
+  const reasons = [['illness', 'reasonIllness'], ['lostwork', 'reasonLostWork'], ['family', 'reasonFamily'], ['crop', 'reasonCrop'], ['other', 'reasonOther']];
+  return (
+    <Card className="p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="sm font-medium text-ink">{b.nameBn}</p>
+        <Badge tone="warning">{t('replan.verifyAction')}</Badge>
+      </div>
+      <p className="xs mt-1 text-muted">{proposal.reasonsBn.join(' · ')}</p>
+      <div className="mt-2 grid gap-2 sm:grid-cols-2">
+        <Select value={reason} onChange={(e) => setReason(e.target.value)}>
+          {reasons.map(([id, key]) => <option key={id} value={id}>{t(`replan.${key}`)}</option>)}
+        </Select>
+        <Textarea rows={1} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('replan.noteOptional')} />
+      </div>
+      <Button
+        size="sm"
+        className="mt-2"
+        disabled={proposal.status === 'field_verified'}
+        onClick={() => repo.verifyProposal(proposal.id, t(`replan.${reasons.find(([id]) => id === reason)[1]}`), note)}
+      >
+        <Check size={14} /> {proposal.status === 'field_verified' ? t('replan.status_field_verified') : t('replan.verified')}
+      </Button>
+    </Card>
+  );
+}
 
 // Plan item reasons are stored as Bangla reasonBn data (the repo and fixtures
 // own those strings and write the same values). Map the known strings to
@@ -128,6 +171,7 @@ export function PlanScreen() {
   return (
     <div>
       <PageHeader title={t('nav.plan')} tag={<SampleTag />} />
+      <ReplanVerifyList repo={repo} t={t} />
 
       {generating ? (
         <Card className="mb-4 p-4">

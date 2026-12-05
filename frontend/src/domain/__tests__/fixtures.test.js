@@ -16,14 +16,14 @@ function setup() {
 }
 
 describe('fixture topology and determinism', () => {
-  it('has 1 branch, 4 centres, 2 officers, 1 manager, 100 borrowers, 100 loans', () => {
+  it('has 1 branch, 4 centres, 2 officers, 1 manager, 112 borrowers, 112 loans', () => {
     const { ref } = setup();
     expect(ref.centres).toHaveLength(4);
-    expect(ref.borrowers).toHaveLength(100);
-    expect(ref.loans).toHaveLength(100);
+    expect(ref.borrowers).toHaveLength(112);
+    expect(ref.loans).toHaveLength(112);
     expect(ref.users.filter((u) => u.role === 'officer')).toHaveLength(2);
     expect(ref.users.filter((u) => u.role === 'manager')).toHaveLength(1);
-    for (const c of ref.centres) expect(ref.borrowers.filter((b) => b.centreId === c.id)).toHaveLength(25);
+    for (const c of ref.centres) expect(ref.borrowers.filter((b) => b.centreId === c.id)).toHaveLength(c.id === 'c-01' ? 37 : 25);
   });
   it('expanding twice gives identical ids, amounts and times', () => {
     const a = setup().events;
@@ -57,7 +57,7 @@ describe('fixture topology and determinism', () => {
   it('passbook tokens are fixed 16-character strings', () => {
     const { ref } = setup();
     for (const b of ref.borrowers) expect(b.passbookToken).toHaveLength(16);
-    expect(new Set(ref.borrowers.map((b) => b.passbookToken)).size).toBe(100);
+    expect(new Set(ref.borrowers.map((b) => b.passbookToken)).size).toBe(112);
     expect(tokenFor('b-01-03')).toHaveLength(16);
   });
 });

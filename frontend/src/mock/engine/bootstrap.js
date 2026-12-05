@@ -3,6 +3,8 @@
  * Also pre-flags the fixture typo week by running the real rule over history.
  */
 import { buildReference, expandAll, snapshotFor, RINA_SNAPSHOT_AT, SHAPLA_SNAPSHOT_AT } from '@/mock/engine/expand';
+import { addDaysISO } from '@/lib/bn';
+import { REPLAN_CONFIG } from '@/domain/replan';
 import { typoRule } from '@/domain/guard';
 import { dueForWeek } from '@/domain/schedule';
 import { todayISO } from '@/lib/clock/demoClock';
@@ -45,6 +47,22 @@ export function buildInitialState() {
     reference: ref,
     serverLedger: events,
     serverSide: {
+      // Feature #21: two vouchers already approved last week (realistic history/budget).
+      amendments: ['b-01-11', 'b-01-15'].map((id, i) => ({
+        id: `am-seed-${i + 1}`,
+        type: 'deferral_voucher',
+        borrowerId: id,
+        weeks: [ref.currentWeeks[id] - 1],
+        recovery: null,
+        reduced: null,
+        startWeek: null,
+        status: 'approved',
+        proposalId: null,
+        approvedAt: `${addDaysISO(today, -7)}T10:00:00+06:00`,
+        note: 'গত সপ্তাহের অনুমোদিত ভাউচার',
+      })),
+      proposals: [],
+      replanCeilingPct: REPLAN_CONFIG.ceilingPct,
       conflicts: [],
       guardFlags,
       modelFlags: guardModelFlags.map((f) => ({ ...f, createdAt: RINA_SNAPSHOT_AT })),

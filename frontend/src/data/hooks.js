@@ -99,7 +99,22 @@ export function useDisasterCentreIds() {
   return useMemo(() => events.filter((d) => !d.endedAt).map((d) => d.centreId), [events]);
 }
 export function usePauses() {
-  return useStore((s) => s.serverSide.pauses);
+  const amendments = useStore((s) => s.serverSide.amendments);
+  return useMemo(() => {
+    const revoked = new Set(amendments.filter((a) => a.type === 'revocation').map((a) => a.targetId));
+    return amendments
+      .filter((a) => a.type === 'disaster_hold' && a.status === 'approved' && !revoked.has(a.id))
+      .map((a) => ({ ...a, weeksCount: a.weeks.length }));
+  }, [amendments]);
+}
+export function useProposals() {
+  return useStore((s) => s.serverSide.proposals);
+}
+export function useAmendments() {
+  return useStore((s) => s.serverSide.amendments);
+}
+export function useReplanCeiling() {
+  return useStore((s) => s.serverSide.replanCeilingPct);
 }
 
 export function useRiskList() {

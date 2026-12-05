@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { Card } from '@/components/Card';
@@ -7,7 +8,7 @@ import { SampleTag } from '@/components/Labels';
 import { PageHeader, ProgressBar, EmptyState } from '@/components/Display';
 import { Button } from '@/components/Button';
 import { Select } from '@/components/Fields';
-import { useRiskList, useCentres, useDisasterCentreIds, useLang } from '@/data/hooks';
+import { useRiskList, useCentres, useDisasterCentreIds, useLang, useProposals } from '@/data/hooks';
 import { formatMoney, formatDate, formatNumber, toAsciiDigits } from '@/lib/bn';
 
 /** Seven model contributions; labels live in the manager dictionary (plan 7.2 step 5). */
@@ -22,12 +23,15 @@ const CONTRIBUTIONS = [
 ];
 
 const BAND_TONE = { support: 'danger', watch: 'warning', regular: 'success' };
+const CLASS_TONE = { temporary_shock: 'teal', uncertain: 'warning', chronic_overload: 'danger', anomaly_review: 'danger' };
 const BAR_TONE = { support: 'danger', watch: 'warning', regular: 'teal' };
 
 function RiskRow({ row, lang, t, centreNumber }) {
   const [open, setOpen] = useState(false);
+  const proposals = useProposals();
   const bn = lang === 'bn';
   const b = row.borrower;
+  const proposal = proposals.find((p) => p.borrowerId === b.id) || null;
   const bandLabel = t(`manager.${row.band}`);
   const reasons = (bn ? row.reasonsBn : row.reasonsEn) || row.reasonsBn || [];
 
@@ -40,7 +44,11 @@ function RiskRow({ row, lang, t, centreNumber }) {
             <Badge tone="outline">{centreNumber}</Badge>
             <Badge tone={BAND_TONE[row.band] || 'neutral'}>{bandLabel}</Badge>
             {row.disasterAdjusted ? <Badge tone="teal">{t('manager.disasterAdjusted')}</Badge> : null}
+            {proposal ? <Badge tone={CLASS_TONE[proposal.class] || 'warning'}>{t(`replan.class_${proposal.class}`)}</Badge> : null}
           </div>
+          {proposal ? (
+            <Link to="/manager/replan" className="btn btn-link sm mt-1">{t('replan.viewProposal')}</Link>
+          ) : null}
           <p className="xs mt-1 text-muted">
             {t('common.memberNo')} {formatNumber(b.memberNo, lang)}
           </p>
