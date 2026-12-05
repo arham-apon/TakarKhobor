@@ -9,9 +9,9 @@ import { useLang } from '@/data/hooks';
 import { formatMoney } from '@/lib/bn';
 
 const SAMPLE = [
-  { id: 'rahima', name: 'রহিমা খাতুন', amount: 500, kind: 'full' },
-  { id: 'korima', name: 'করিমা আক্তার', amount: 300, kind: 'partial' },
-  { id: 'amena', name: 'আমেনা খাতুন', amount: 0, kind: 'missed' },
+  { id: 'rahima', name: 'রহিমা খাতুন', nameEn: 'Rahima Khatun', amount: 500, kind: 'full' },
+  { id: 'korima', name: 'করিমা আক্তার', nameEn: 'Korima Akter', amount: 300, kind: 'partial' },
+  { id: 'amena', name: 'আমেনা খাতুন', nameEn: 'Amena Khatun', amount: 0, kind: 'missed' },
 ];
 const ORDER = ['saved', 'syncing', 'synced'];
 
@@ -76,8 +76,8 @@ export function ExpandingHeroShowcase() {
               className="card flex flex-col gap-2 p-4 text-left hover:bg-brand-softer"
             >
               <span className="flex items-center gap-2">
-                <Avatar name={b.name} size={32} />
-                <span className="sm font-medium text-ink">{b.name}</span>
+                <Avatar name={lang === 'bn' ? b.name : b.nameEn} size={32} />
+                <span className="sm font-medium text-ink">{lang === 'bn' ? b.name : b.nameEn}</span>
               </span>
               <span className="xs text-muted">
                 {b.kind === 'missed' ? kindLabel.missed : `${kindLabel[b.kind]} · ${formatMoney(b.amount, lang)}`}

@@ -62,8 +62,8 @@ export function PrintSlip() {
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="h4">{t('borrower.passbookTitle')}</p>
-            <p className="sm mt-1">{borrower.nameBn} · {t('borrower.guardianLine', { name: borrower.guardianBn })}</p>
-            <p className="sm">{t('borrower.memberNoLine', { no: formatNumber(borrower.memberNo, lang) })} · {t('borrower.centreLine', { name: centre.nameBn })}</p>
+            <p className="sm mt-1">{lang === 'bn' ? borrower.nameBn : borrower.nameEn} · {t('borrower.guardianLine', { name: lang === 'bn' ? borrower.guardianBn : borrower.guardianEn })}</p>
+            <p className="sm">{t('borrower.memberNoLine', { no: formatNumber(borrower.memberNo, lang) })} · {t('borrower.centreLine', { name: lang === 'bn' ? centre.nameBn : centre.nameEn })}</p>
             <p className="sm">{t('borrower.passbookCodeLine', { code: borrower.passbookCode })}</p>
           </div>
           <QrCode value={qrValue} size={104} />

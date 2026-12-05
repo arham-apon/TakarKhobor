@@ -1,0 +1,4 @@
+# Local-only folders (anchored so src/features/plan is not affected)
+/demo-video/
+/frontend/docs/
+/frontend/plan/

@@ -30,6 +30,7 @@ function ReplanVerifyList({ repo, t }) {
 
 /** Feature #21: field verification row for an "uncertain" re-plan proposal. */
 function ReplanVerifyRow({ proposal, repo, t }) {
+  const lang = useLang();
   const [reason, setReason] = useState('illness');
   const [note, setNote] = useState('');
   const b = repo.borrower(proposal.borrowerId);
@@ -37,10 +38,10 @@ function ReplanVerifyRow({ proposal, repo, t }) {
   return (
     <Card className="p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="sm font-medium text-ink">{b.nameBn}</p>
+        <p className="sm font-medium text-ink">{lang === 'bn' ? b.nameBn : b.nameEn}</p>
         <Badge tone="warning">{t('replan.verifyAction')}</Badge>
       </div>
-      <p className="xs mt-1 text-muted">{proposal.reasonsBn.join(' · ')}</p>
+      <p className="xs mt-1 text-muted">{(lang === 'bn' ? proposal.reasonsBn : proposal.reasonsEn).join(' · ')}</p>
       <div className="mt-2 grid gap-2 sm:grid-cols-2">
         <Select value={reason} onChange={(e) => setReason(e.target.value)}>
           {reasons.map(([id, key]) => <option key={id} value={id}>{t(`replan.${key}`)}</option>)}
@@ -259,9 +260,9 @@ export function PlanScreen() {
                   <Card key={it.id} className="p-3">
                     <div className="flex items-start gap-3">
                       <span className="xs mt-1 text-muted">{formatNumber(i + 1, lang)}</span>
-                      <Avatar name={b.nameBn} size={32} />
+                      <Avatar name={lang === 'bn' ? b.nameBn : b.nameEn} size={32} />
                       <div className="min-w-0 flex-1">
-                        <p className="sm font-medium text-ink">{b.nameBn}</p>
+                        <p className="sm font-medium text-ink">{lang === 'bn' ? b.nameBn : b.nameEn}</p>
                         <p className="xs text-muted">{reasonText(it.reasonBn, t)}</p>
                         <div className="mt-2 flex flex-wrap items-center gap-2">
                           {isDraft ? (

@@ -28,7 +28,7 @@ export function triggerFlood() {
     labelBn: disasterFeed.labelBn, startedAt: nowISO(), endedAt: null,
   });
   st.markScript('flood');
-  st.pushToast({ kind: 'warning', textBn: `সিমুলেটেড বন্যা সতর্কতা: কেন্দ্র ০২` });
+  st.pushToast({ kind: 'warning', textBn: st.ui.lang === 'en' ? 'Simulated flood warning: Centre 02' : `সিমুলেটেড বন্যা সতর্কতা: কেন্দ্র ০২` });
   return true;
 }
 
@@ -143,7 +143,7 @@ export function approvePauses(borrowerIds) {
     st.addAmendment({ id: `am-${st.serverSide.amendments.length + 1}`, type: 'disaster_hold', borrowerId: p.borrowerId, weeks: p.weeks, status: 'approved', approvedAt: p.approvedAt, note: p.note, proposalId: null });
   }
   st.markScript('pauses');
-  st.pushToast({ kind: 'success', textBn: `${pauses.length} জনের কিস্তি বিরতি অনুমোদিত` });
+  st.pushToast({ kind: 'success', textBn: st.ui.lang === 'en' ? `Instalment pause approved for ${pauses.length}` : `${pauses.length} জনের কিস্তি বিরতি অনুমোদিত` });
   return pauses;
 }
 

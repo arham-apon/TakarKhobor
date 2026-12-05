@@ -64,7 +64,7 @@ export function SimPhone() {
           {borrowers.map((b) => (
             <option key={b.id} value={b.id}>
               {t('borrower.memberOption', {
-                name: b.nameBn,
+                name: lang === 'bn' ? b.nameBn : b.nameEn,
                 centre: lang === 'bn' ? reference.centreById[b.centreId].numberBn : toAsciiDigits(reference.centreById[b.centreId].numberBn),
                 no: formatNumber(b.memberNo, lang),
               })}

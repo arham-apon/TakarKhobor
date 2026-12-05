@@ -12,7 +12,7 @@ import { Field, Textarea } from '@/components/Fields';
 import { useProposals, useRepo, useLang, useReplanCeiling } from '@/data/hooks';
 import { dueForWeek } from '@/domain/schedule';
 import { CLASS_LABEL_BN } from '@/domain/replan';
-import { formatMoney, formatNumber } from '@/lib/bn';
+import { formatMoney, formatNumber, toAsciiDigits } from '@/lib/bn';
 
 const CLASS_TONE = { temporary_shock: 'teal', uncertain: 'warning', chronic_overload: 'danger', anomaly_review: 'danger' };
 const STATUS_TONE = { proposed: 'brand', queued_over_budget: 'warning', field_verified: 'teal', approved: 'success', rejected: 'neutral', expired: 'neutral', anomaly_review: 'danger' };
@@ -87,8 +87,8 @@ export function ReplanScreen() {
                 const b = repo.borrower(p.borrowerId);
                 return (
                   <tr key={p.id}>
-                    <td className="font-medium text-ink">{b.nameBn}</td>
-                    <td>{repo.reference().centreById[b.centreId].numberBn}</td>
+                    <td className="font-medium text-ink">{lang === 'bn' ? b.nameBn : b.nameEn}</td>
+                    <td>{lang === 'bn' ? repo.reference().centreById[b.centreId].numberBn : toAsciiDigits(repo.reference().centreById[b.centreId].numberBn)}</td>
                     <td><Badge tone={CLASS_TONE[p.class]}>{t(`replan.class_${p.class}`)}</Badge></td>
                     <td>{formatMoney(p.arrears, lang)}</td>
                     <td>{formatNumber(p.days, lang)}</td>
@@ -111,7 +111,7 @@ export function ReplanScreen() {
       {open ? (
         <Card className="mt-4 p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="h5">{repo.borrower(open.borrowerId).nameBn} · {t(`replan.class_${open.class}`)}</p>
+            <p className="h5">{lang === 'bn' ? repo.borrower(open.borrowerId).nameBn : repo.borrower(open.borrowerId).nameEn} · {t(`replan.class_${open.class}`)}</p>
             <Badge tone={STATUS_TONE[open.status]}>{t(`replan.status_${open.status}`)}</Badge>
           </div>
           <p className="sm mt-1 text-muted">{(lang === 'bn' ? open.reasonsBn : open.reasonsEn).join(' · ')}</p>

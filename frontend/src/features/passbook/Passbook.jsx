@@ -66,10 +66,10 @@ export function Passbook() {
       </div>
 
       <Card className="p-5">
-        <p className="h4">{borrower.nameBn}</p>
+        <p className="h4">{lang === 'bn' ? borrower.nameBn : borrower.nameEn}</p>
         <div className="mt-2 grid gap-1 text-body sm:grid-cols-2">
           <p>{t('borrower.guardianLine', { name: borrower.guardianBn })}</p>
-          <p>{t('borrower.centreLine', { name: centre.nameBn })}</p>
+          <p>{t('borrower.centreLine', { name: lang === 'bn' ? centre.nameBn : centre.nameEn })}</p>
           <p>{t('borrower.memberNoLine', { no: formatNumber(borrower.memberNo, lang) })}</p>
           <p>{t('borrower.passbookCodeLine', { code: borrower.passbookCode })}</p>
         </div>
