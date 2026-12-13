@@ -1,0 +1,7 @@
+{
+  "note": "Simulated river-gauge stations → centres (blueprint 14.2). A real FFWC/BWDB feed is a roadmap item; this mapping is for the demo only.",
+  "stations": [
+    { "station": "যমুনা — সিরাজগঞ্জ", "station_en": "Jamuna — Sirajganj", "danger_mark_m": 13.35, "centre_refs": ["c-02"] },
+    { "station": "সুরমা — সুনামগঞ্জ", "station_en": "Surma — Sunamganj", "danger_mark_m": 7.8, "centre_refs": ["c-sun-02", "c-sun-03", "c-sun-06"] }
+  ]
+}
