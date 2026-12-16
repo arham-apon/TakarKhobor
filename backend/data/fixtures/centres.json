@@ -1,0 +1,6 @@
+[
+  { "id": "c-01", "numberBn": "০১", "nameBn": "সদর পূর্ব কেন্দ্র ০১", "nameEn": "Sadar East Centre 01", "weekday": 1, "meetingTime": "08:00", "officerId": "u-rina", "floodProne": false },
+  { "id": "c-02", "numberBn": "০২", "nameBn": "চর কুতুবপুর কেন্দ্র ০২", "nameEn": "Char Kutubpur Centre 02", "weekday": 1, "meetingTime": "10:30", "officerId": "u-rina", "floodProne": true },
+  { "id": "c-03", "numberBn": "০৩", "nameBn": "রায়পুর কেন্দ্র ০৩", "nameEn": "Raipur Centre 03", "weekday": 0, "meetingTime": "09:00", "officerId": "u-shapla", "floodProne": false },
+  { "id": "c-04", "numberBn": "০৪", "nameBn": "কাজিপুর কেন্দ্র ০৪", "nameEn": "Kazipur Centre 04", "weekday": 2, "meetingTime": "09:00", "officerId": "u-shapla", "floodProne": false }
+]

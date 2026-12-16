@@ -1,0 +1,47 @@
+{
+  "name": "takarkhobor-backend",
+  "version": "1.0.0",
+  "description": "TakarKhobor API — append-only microfinance ledger, offline sync, Entry Guard, Risk Radar, Kisti Sahayak and Gemini-powered AI features.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "migrate": "node scripts/migrate.js",
+    "generate": "node scripts/generate.js",
+    "train": "node scripts/train.js",
+    "seed": "node scripts/seed.js",
+    "setup": "npm run generate && npm run train && npm run seed",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@breezystack/lamejs": "^1.2.7",
+    "@electric-sql/pglite": "^0.6.4",
+    "@google/genai": "^3.12.0",
+    "@langchain/core": "^1.5.6",
+    "@langchain/langgraph": "^1.8.2",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
+    "pg": "^8.23.1",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "pino-pretty": "^13.2.0",
+    "supertest": "^7.3.2",
+    "vitest": "^5.1.2"
+  }
+}

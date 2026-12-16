@@ -1,0 +1,159 @@
+{
+  "trained_at": "2026-12-22T16:17:34.891Z",
+  "generator": {
+    "seed": 2026,
+    "anchor": "2026-12-22",
+    "script": "src/seed/generator.js"
+  },
+  "trainer": "src/ml/trainer.js",
+  "synthetic": true,
+  "version": "entry_guard_v1",
+  "kind": "z-score drift detector with learned thresholds (not a deep model)",
+  "signals": {
+    "M1_BURST": {
+      "window_min": 1
+    },
+    "M2_ODD_HOURS": {
+      "window": 30,
+      "start_hour": 22,
+      "end_hour": 5
+    },
+    "M3_AMOUNT_DRIFT": {
+      "window": 40
+    }
+  },
+  "global_prior_baseline": {
+    "m1": {
+      "mean": 2.3053,
+      "std": 1.1332,
+      "n": 0
+    },
+    "m2": {
+      "mean": 0,
+      "std": 0.05,
+      "n": 0
+    },
+    "m3": {
+      "mean": 0.9806,
+      "std": 0.0533,
+      "n": 0
+    }
+  },
+  "prior_min_std": {
+    "m1": 0.5,
+    "m2": 0.02,
+    "m3": 0.01
+  },
+  "shrinkage_k": 60,
+  "baseline_weeks": 8,
+  "thresholds": {
+    "M1_BURST": 6,
+    "M2_ODD_HOURS": 1.5,
+    "M3_AMOUNT_DRIFT": 2,
+    "combined": 7.5,
+    "m3_cooldown": 40
+  },
+  "evaluation": {
+    "eval_weeks": "17–26",
+    "rules_only": {
+      "flagged": 38,
+      "precision": 0.5263,
+      "recall": 0.198,
+      "false_flag_rate_on_clean": 0.0048,
+      "by_type": {
+        "duplicate_same_officer": {
+          "planted": 6,
+          "caught": 6,
+          "recall": 1
+        },
+        "amount_typo_x10": {
+          "planted": 2,
+          "caught": 2,
+          "recall": 1
+        },
+        "amount_typo_div10": {
+          "planted": 2,
+          "caught": 2,
+          "recall": 1
+        },
+        "off_day_entry": {
+          "planted": 4,
+          "caught": 4,
+          "recall": 1
+        },
+        "wrong_officer": {
+          "planted": 5,
+          "caught": 5,
+          "recall": 1
+        },
+        "burst_backfill": {
+          "planted": 24,
+          "caught": 0,
+          "recall": 0
+        },
+        "late_night_spike": {
+          "planted": 14,
+          "caught": 1,
+          "recall": 0.0714
+        },
+        "gradual_skim": {
+          "planted": 44,
+          "caught": 0,
+          "recall": 0
+        }
+      }
+    },
+    "rules_plus_model": {
+      "flagged": 148,
+      "precision": 0.3919,
+      "recall": 0.5743,
+      "false_flag_rate_on_clean": 0.0239,
+      "by_type": {
+        "duplicate_same_officer": {
+          "planted": 6,
+          "caught": 6,
+          "recall": 1
+        },
+        "amount_typo_x10": {
+          "planted": 2,
+          "caught": 2,
+          "recall": 1
+        },
+        "amount_typo_div10": {
+          "planted": 2,
+          "caught": 2,
+          "recall": 1
+        },
+        "off_day_entry": {
+          "planted": 4,
+          "caught": 4,
+          "recall": 1
+        },
+        "wrong_officer": {
+          "planted": 5,
+          "caught": 5,
+          "recall": 1
+        },
+        "burst_backfill": {
+          "planted": 24,
+          "caught": 24,
+          "recall": 1
+        },
+        "late_night_spike": {
+          "planted": 14,
+          "caught": 14,
+          "recall": 1
+        },
+        "gradual_skim": {
+          "planted": 44,
+          "caught": 1,
+          "recall": 0.0227
+        },
+        "gradual_skim_episode": {
+          "caught": true
+        }
+      }
+    },
+    "thresholds_from_training_weeks": "4–16"
+  }
+}
