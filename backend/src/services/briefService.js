@@ -110,7 +110,8 @@ export function verifyBrief(sentences, kpi, centres) {
     for (const f of s.fields_used) if (!fv.has(f)) result.unknown_fields.push(f);
     const nums = extractNumbers(s.text);
     result.numbers_found.push(...nums);
-    const own = new Set(s.fields_used.flatMap((f) => fv.get(f) ?? []));
+    // the week label is a date, not a KPI: its day numbers may appear in any sentence
+    const own = new Set([...s.fields_used.flatMap((f) => fv.get(f) ?? []), ...(fv.get('week_label') ?? [])]);
     for (const n of nums) {
       if (!allowed.has(n)) result.unknown_numbers.push(n);
       else if (!own.has(n)) result.misplaced_numbers.push({ number: n, sentence: s.text.slice(0, 60) });
@@ -118,7 +119,8 @@ export function verifyBrief(sentences, kpi, centres) {
     // centre names mentioned must be branch centres
     for (const m of s.text.matchAll(/([\u0980-\u09FF]+)\s+কেন্দ্র/gu)) {
       const name = m[1];
-      if (['এই', 'ঐ', 'সেই', 'প্রতি', 'সব', 'কোন', 'কোনো', 'নং', 'একটি', 'বেশি', 'কম', 'সবচেয়ে', 'দুর্যোগকবলিত', 'ঝুঁকিপূর্ণ', 'অন্য', 'অন্যান্য', 'বাকি'].includes(name)) continue;
+      if (/[০-৯0-9]/u.test(name)) continue; // "১টি কেন্দ্র" is a count, not a name
+      if (['কবলিত', 'আক্রান্ত', 'প্রভাবিত', 'দুর্যোগপ্রবণ', 'বন্যাকবলিত', 'এই', 'ঐ', 'সেই', 'প্রতি', 'সব', 'কোন', 'কোনো', 'নং', 'একটি', 'বেশি', 'কম', 'সবচেয়ে', 'দুর্যোগকবলিত', 'ঝুঁকিপূর্ণ', 'অন্য', 'অন্যান্য', 'বাকি'].includes(name)) continue;
       if (!centres.some((c) => c.name_bn.includes(name))) result.unknown_centres.push(name);
     }
   }

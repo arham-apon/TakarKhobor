@@ -8,7 +8,7 @@ import { clock } from '../lib/clock.js';
 import { addDays } from '../lib/dates.js';
 import { errors } from '../lib/errors.js';
 import { signToken } from '../http/middleware.js';
-import { borrowersOfCentres, centresOfBranch, centresOfOfficer, findUserByLogin, getBorrower, getBranch, borrowerBranch } from '../repos/directory.js';
+import { borrowersOfCentres, centresOfBranch, centresOfOfficer, findUserByLogin, getBorrower, getBranch, borrowerBranch, usersOfBranch } from '../repos/directory.js';
 import { activeLoanOfBorrower, insertLoan, loadLoanBundles } from '../repos/loans.js';
 import { aiUsageSince, cashByClientTx, conflictsForOfficer, disastersOfBranch, flagsForEntries, insertCash, officerDayCash, plansForOfficerDay } from '../repos/ops.js';
 import { disasterIndex, stateOf } from './portfolio.js';
@@ -33,25 +33,27 @@ export async function login(app, { login_id, pin }) {
 
 /* ---------------- bootstrap (7.2) ---------------- */
 
-export async function officerBootstrap(app, user) {
+/** Shared offline pack for a set of centres. `full` returns every entry and schedule week (no 8-week window). */
+async function buildPack(app, user, scopeCentres, allCentres, { full = false, officerId = null } = {}) {
   const today = clock.today();
-  const centres = await centresOfBranch(app.db, user.branch_id);
-  const mine = centres.filter((c) => c.assigned_officer_id === user.id);
-  const ids = mine.map((c) => c.id);
-  const [borrowers, bundles, events, conflicts, plans] = await Promise.all([
+  const ids = scopeCentres.map((c) => c.id);
+  const [borrowers, bundles, events, conflicts, plans, users] = await Promise.all([
     borrowersOfCentres(app.db, ids),
     loadLoanBundles(app.db, { centreIds: ids }),
     disastersOfBranch(app.db, user.branch_id, { activeOnly: true }),
-    conflictsForOfficer(app.db, user.id),
-    plansForOfficerDay(app.db, user.id, today),
+    officerId ? conflictsForOfficer(app.db, officerId) : Promise.resolve([]),
+    officerId ? plansForOfficerDay(app.db, officerId, today) : Promise.resolve([]),
+    usersOfBranch(app.db, user.branch_id),
   ]);
   const dz = disasterIndex(events, today);
-  const from = addDays(today, -56);
-  const to = addDays(today, 28);
+  const from = full ? '0000-01-01' : addDays(today, -56);
+  const to = full ? '9999-12-31' : addDays(today, 28);
   const loans = [];
   const schedule = [];
   const serverEntries = [];
+  const amendments = [];
   for (const b of bundles) {
+    for (const a of b.amendments) amendments.push({ id: a.id, loan_id: a.loan_id, borrower_id: b.borrower.id, type: a.type, from_week_no: a.from_week_no, weeks: a.weeks, reduced_amount_bdt: a.reduced_amount_bdt, recovery_option: a.recovery_option, revokes_amendment_id: a.revokes_amendment_id, proposal_id: a.proposal_id, reason: a.reason, approved_at: a.approved_at });
     const st = stateOf(b, today, app.cfg);
     loans.push({
       id: b.loan.id,
@@ -75,7 +77,7 @@ export async function officerBootstrap(app, user) {
     });
     for (const w of st.weeks) {
       const d = w.due_date ?? w.original_due_date;
-      if (d >= from && d <= to) schedule.push({ loan_id: b.loan.id, week_no: w.week_no, due_date: w.due_date, amount_bdt: w.amount, allocated_bdt: w.allocated, status: w.status, paused: w.paused, pause_type: w.pause_type, reduced: w.reduced, original_due_date: w.original_due_date });
+      if (full || (d >= from && d <= to)) schedule.push({ loan_id: b.loan.id, week_no: w.week_no, due_date: w.due_date, amount_bdt: w.amount, allocated_bdt: w.allocated, status: w.status, paused: w.paused, pause_type: w.pause_type, reduced: w.reduced, tail: Boolean(w.tail), original_due_date: w.original_due_date });
     }
     for (const e of b.entries) if (e.collection_date >= from) serverEntries.push(e);
   }
@@ -88,15 +90,29 @@ export async function officerBootstrap(app, user) {
   return {
     generated_at: clock.now().toISOString(),
     business_date: today,
-    centres: mine.map((c) => ({ ...c, disaster: dz.isInDisaster(c.id), disaster_event: dz.eventFor(c.id) })),
-    other_branch_centres: centres.filter((c) => c.assigned_officer_id !== user.id).map((c) => ({ id: c.id, code: c.code, name_bn: c.name_bn, name_en: c.name_en, collection_weekday: c.collection_weekday })),
+    centres: scopeCentres.map((c) => ({ ...c, disaster: dz.isInDisaster(c.id), disaster_event: dz.eventFor(c.id) })),
+    other_branch_centres: allCentres.filter((c) => !ids.includes(c.id)).map((c) => ({ id: c.id, code: c.code, name_bn: c.name_bn, name_en: c.name_en, collection_weekday: c.collection_weekday })),
+    users: users.map((u) => ({ id: u.id, ref: u.ref, role: u.role, name_bn: u.full_name_bn, name_en: u.full_name_en })),
     borrowers: borrowers.map(({ phone_msisdn, passbook_token, ...b }) => ({ ...b, phone_last4: phone_msisdn ? phone_msisdn.slice(-4) : null, passbook_token })),
     loans,
     schedule,
     server_entries: serverEntries.map((e) => ({ ...e, flags: flagMap.get(e.id) ?? [] })),
+    amendments,
     conflict_outcomes: conflicts.map((c) => ({ client_tx_id: c.incoming_client_tx_id, conflict_id: c.id, status: c.status, resolution: c.resolution, resulting_entry_id: c.resulting_entry_id })),
     visit_plan: plans.find((p) => p.status !== 'rejected') ?? null,
   };
+}
+
+export async function officerBootstrap(app, user, { full = false } = {}) {
+  const centres = await centresOfBranch(app.db, user.branch_id);
+  const mine = centres.filter((c) => c.assigned_officer_id === user.id);
+  return buildPack(app, user, mine, centres, { full, officerId: user.id });
+}
+
+/** Manager view of the whole branch (same shape as the officer pack, always full history). */
+export async function managerBootstrap(app, user) {
+  const centres = await centresOfBranch(app.db, user.branch_id);
+  return buildPack(app, user, centres, centres, { full: true });
 }
 
 /* ---------------- Cash Match (8.3) ---------------- */

@@ -85,6 +85,7 @@ export function radarRow(r, openProposals = new Map()) {
     last_payment_date: b.state.last_payment_date,
     baseline_flag: Boolean(r.baseline_flag),
     features,
+    contributions: r.contributions ?? {},
     open_proposal: openProposals.get(b.loan.id) ?? null,
   };
 }

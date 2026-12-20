@@ -66,7 +66,8 @@ export function buildRoutes(app) {
   );
 
   /* ---------- officer offline pack & sync (7.2–7.4) ---------- */
-  r.get('/bootstrap/officer', ...officer, handle(async (req, res) => send(res, await office.officerBootstrap(app, req.user))));
+  r.get('/bootstrap/officer', ...officer, handle(async (req, res) => send(res, await office.officerBootstrap(app, req.user, { full: req.query.full === '1' }))));
+  r.get('/bootstrap/manager', ...manager, handle(async (req, res) => send(res, await office.managerBootstrap(app, req.user))));
   r.post('/sync/collections', ...officer, validate(sync.SyncBatch), handle(async (req, res) => send(res, await sync.syncBatch(app, req.user, req.body))));
 
   /* ---------- voice (9.2–9.3) ---------- */
@@ -140,6 +141,13 @@ export function buildRoutes(app) {
     perHour(10, (req) => `${ip(req)}|${req.body?.from_msisdn ?? ''}`),
     validate(z.object({ from_msisdn: z.string().regex(/^\+?8801[3-9]\d{8}$/, 'expected +8801XXXXXXXXX').transform((s) => (s.startsWith('+') ? s : `+${s}`)), body: z.string().min(1).max(160) }).strict()),
     handle(async (req, res) => send(res, await messages.inboundSms(app, req.body))),
+  );
+  // Staff-only simulator: send an SMS "from" a borrower's registered phone without exposing the number.
+  r.post(
+    '/sms/inbound-sim/as-borrower',
+    auth,
+    validate(z.object({ borrower_id: z.string().uuid(), body: z.string().min(1).max(160) }).strict()),
+    handle(async (req, res) => send(res, await messages.inboundSmsAsBorrower(app, req.user, req.body))),
   );
 
   /* ---------- loans & ledger (4.x) ---------- */
