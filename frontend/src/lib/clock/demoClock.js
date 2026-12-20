@@ -52,6 +52,27 @@ export function resetClock() {
   emit();
 }
 
+/** Raw device time (live mode: session expiry, retry timers). */
+export function realNow() {
+  return Date.now();
+}
+
+/**
+ * Live mode: follow the real clock, shifted so the business date matches the
+ * server's (the backend can pin a demo date with DEMO_TODAY; time of day stays real).
+ */
+export function alignToServer(serverTimeISO, businessDate) {
+  const serverMs = Date.parse(serverTimeISO);
+  if (!Number.isFinite(serverMs)) return;
+  const serverDay = dateISO(new Date(serverMs).toISOString());
+  let target = serverMs;
+  if (businessDate && serverDay !== businessDate) {
+    target += Date.parse(`${businessDate}T00:00:00+06:00`) - Date.parse(`${serverDay}T00:00:00+06:00`);
+  }
+  offsetMs = target - BASE - (Date.now() - loadedAt);
+  emit();
+}
+
 export function subscribe(fn) {
   listeners.add(fn);
   ensureTicker();
