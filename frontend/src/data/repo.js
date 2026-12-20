@@ -25,6 +25,8 @@ import * as director from '@/mock/engine/director';
 import visitPlans from '@/mock/scripts/visit-plans.json';
 import briefTemplate from '@/mock/scripts/brief-template.json';
 import voiceScript from '@/mock/scripts/voice-script.json';
+import { LIVE } from '@/data/live/config';
+import { liveRepo, liveDirector, repoRef } from '@/data/live/liveRepo';
 
 let voiceCursor = 0;
 
@@ -40,6 +42,7 @@ function amendmentsFor(st, borrowerId) {
 
 /** Disaster holds live on the same amendment mechanism (type disaster_hold). */
 function pausedWeeksFor(st, borrowerId) {
+  if (st.reference.pausedWeeksMap) return st.reference.pausedWeeksMap[borrowerId] || []; // live: server schedule
   const revoked = new Set(st.serverSide.amendments.filter((a) => a.type === 'revocation').map((a) => a.targetId));
   return amendmentsFor(st, borrowerId)
     .filter((a) => a.type === 'disaster_hold' && a.status === 'approved' && !revoked.has(a.id))
@@ -48,6 +51,7 @@ function pausedWeeksFor(st, borrowerId) {
 
 /** ONE effective-schedule function: original schedule + amendments applied in order. */
 function effectiveScheduleFor(st, borrowerId) {
+  if (st.reference.effectiveSchedules) return st.reference.effectiveSchedules[borrowerId]; // live: server schedule
   return effectiveSchedule(st.reference.schedules[borrowerId], amendmentsFor(st, borrowerId));
 }
 
@@ -249,6 +253,7 @@ export const repo = {
       .filter((e) => dateISO(e.recordedAt).startsWith(monthISO))
       .map((e) => {
         const b = st.reference.borrowerById[e.borrowerId];
+        if (!b || !st.reference.centreById[e.centreId]) return null;
         const queueItem = st.phones.rina.queue.find((q) => q.event.id === e.id);
         const eff = effectiveScheduleFor(st, b.id);
         const acc = repo.account(b.id, 'server');
@@ -256,11 +261,12 @@ export const repo = {
         const types = amendmentsFor(st, b.id).filter((a) => a.status === 'approved' && a.type !== 'revocation').map((a) => a.type);
         return [
           e.id, dateISO(e.recordedAt), st.reference.centreById[e.centreId].numberBn, b.id, b.nameBn, b.memberNo,
-          e.week, e.type, e.amount, st.reference.userById[e.officerId].nameEn, e.source,
+          e.week, e.type, e.amount, st.reference.userById[e.officerId]?.nameEn || '', e.source,
           queueItem ? queueItem.state : 'synced', true,
           eff.replanned, types.join('|') || 'none', vouchersUsed(st.serverSide.amendments, b.id), days, loanClass(days),
         ];
-      });
+      })
+      .filter(Boolean);
   },
 
   /* ---------- Feature #21: Kisti Sahayak ---------- */
@@ -428,7 +434,7 @@ export const repo = {
   recordEntry({ borrowerId, amount, savings = 0, source = 'tap', note = '', timingMs = null, savingsOnly = false }) {
     const st = useStore.getState();
     const borrower = st.reference.borrowerById[borrowerId];
-    const schedule = st.reference.schedules[borrowerId];
+    const schedule = st.reference.effectiveSchedules?.[borrowerId] || st.reference.schedules[borrowerId];
     const cw = st.reference.currentWeeks[borrowerId];
     const acc = repo.account(borrowerId, 'phone');
     const due = dueForWeek(schedule, cw, pausedWeeksFor(st, borrowerId));
@@ -688,6 +694,12 @@ export const repo = {
     reset: () => director.resetEverything(),
   },
 };
+
+if (LIVE) {
+  Object.assign(repo, liveRepo);
+  repo.director = liveDirector(repo.director);
+  repoRef.current = repo;
+}
 
 function fillSlots(sentence, numbers) {
   return sentence.replace(/\{\{(\w+)\}\}/g, (_, key) => String(numbers[key] ?? ''));
