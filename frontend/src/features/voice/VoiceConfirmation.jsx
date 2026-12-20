@@ -40,7 +40,7 @@ export function VoiceConfirmation({ clip, centreId, source = 'voice' }) {
   const [resolutions, setResolutions] = useState(() => clip.drafts.map((d) => {
     const cands = matchCandidates(d.borrower_query, borrowers);
     return {
-      borrowerId: cands.length === 1 ? cands[0].id : null,
+      borrowerId: (d.borrowerId && borrowers.some((b) => b.id === d.borrowerId) ? d.borrowerId : null) || (cands.length === 1 ? cands[0].id : null),
       amountOverride: null,
       savingsOverride: null,
     };
@@ -48,7 +48,10 @@ export function VoiceConfirmation({ clip, centreId, source = 'voice' }) {
   const [pickerFor, setPickerFor] = useState(null);
   const [search, setSearch] = useState('');
 
-  const candidatesFor = (i) => matchCandidates(clip.drafts[i].borrower_query, borrowers);
+  const candidatesFor = (i) => {
+    const server = (clip.drafts[i].candidates || []).map((c) => borrowers.find((b) => b.id === c.borrowerId)).filter(Boolean);
+    return server.length ? server : matchCandidates(clip.drafts[i].borrower_query, borrowers);
+  };
   const patch = (i, p) => setResolutions((rs) => rs.map((r, j) => (j === i ? { ...r, ...p } : r)));
 
   const sq = search.trim();
@@ -118,7 +121,8 @@ export function VoiceConfirmation({ clip, centreId, source = 'voice' }) {
           {resolved.map((x, i) => (
             <div key={clip.drafts[i].borrower_query + String(i)} className="card p-4">
               <p className="sm text-ink">“{clip.transcript}”</p>
-              <DemoLabel text={t('officer.scriptedTranscript')} className="mt-1" />
+              <DemoLabel text={clip.live ? `${t('live.voiceHeard')}${clip.parser ? ` · ${t('live.voiceParser', { parser: clip.model || clip.parser })}` : ''}` : t('officer.scriptedTranscript')} className="mt-1" />
+              {clip.live && clip.drafts.length > 1 ? <p className="xs mt-1 font-medium text-body">“{clip.drafts[i].borrower_query}”</p> : null}
 
               <div className="mt-3">
                 {x.b ? (

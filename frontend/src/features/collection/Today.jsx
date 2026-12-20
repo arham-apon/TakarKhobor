@@ -10,9 +10,10 @@ import {
   useDemoNow, useCentres, useCentreSummary, usePlan, useUnsyncedCount, useLang,
 } from '@/data/hooks';
 import { useStore } from '@/store';
-import { dateISO, weekdayOfISO, formatDate, formatTime, formatNumber } from '@/lib/bn';
+import { dateISO, weekdayOfISO, formatDate, formatTime, formatNumber, BN_DAYS, EN_DAYS } from '@/lib/bn';
+import { useRepo } from '@/data/hooks';
 
-function CentreCard({ centre, today, lang }) {
+function CentreCard({ centre, today, lang, otherDay = false }) {
   const { t } = useTranslation();
   const bn = lang === 'bn';
   const summary = useCentreSummary(centre.id, 'phone');
@@ -21,7 +22,11 @@ function CentreCard({ centre, today, lang }) {
     <Link to={`/officer/centre/${centre.id}`} className="card block p-4 hover:bg-brand-softer">
       <div className="flex items-center justify-between gap-2">
         <p className="h6">{bn ? centre.nameBn : centre.nameEn}</p>
-        <Badge tone="brand">{formatTime(meetingISO, lang)}</Badge>
+        {otherDay ? (
+          <Badge tone="neutral">{t('live.nextMeeting', { day: (lang === 'bn' ? BN_DAYS : EN_DAYS)[centre.weekday], time: formatTime(meetingISO, lang) })}</Badge>
+        ) : (
+          <Badge tone="brand">{formatTime(meetingISO, lang)}</Badge>
+        )}
       </div>
       <p className="sm mt-1 text-muted">
         {t('officer.collectedOf', {
@@ -44,7 +49,13 @@ export function Today() {
   const today = dateISO(nowIso);
   const weekday = weekdayOfISO(today);
   const centres = useCentres();
-  const todaysCentres = centres.filter((c) => c.weekday === weekday);
+  const repo = useRepo();
+  const me = repo.live ? repo.me() : null;
+  const myCentres = me ? centres.filter((c) => c.officerId === me) : centres;
+  const todaysCentres = myCentres.filter((c) => c.weekday === weekday);
+  const otherCentres = repo.live ? myCentres.filter((c) => c.weekday !== weekday) : [];
+  const meUser = me ? repo.officer(me) : null;
+  const firstName = meUser ? (lang === 'bn' ? meUser.nameBn : meUser.nameEn)?.split(' ')[0] : null;
   const plan = usePlan();
   const unsynced = useUnsyncedCount();
   const pushToast = useStore((s) => s.pushToast);
@@ -57,7 +68,7 @@ export function Today() {
   return (
     <div>
       <PageHeader
-        title={t('officer.greeting')}
+        title={firstName ? `${t('officer.greeting').split(',')[0]}, ${firstName}` : t('officer.greeting')}
         sub={formatDate(nowIso, lang)}
         tag={<SampleTag />}
         actions={(
@@ -78,6 +89,16 @@ export function Today() {
           </div>
         )}
       </section>
+
+      {otherCentres.length ? (
+        <section className="mb-5">
+          <h2 className="h5">{t('live.otherCentres')}</h2>
+          <p className="xs mb-2 text-muted">{t('live.otherCentresSub')}</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {otherCentres.map((c) => <CentreCard key={c.id} centre={c} today={today} lang={lang} otherDay />)}
+          </div>
+        </section>
+      ) : null}
 
       <div className="grid gap-3 sm:grid-cols-2">
         <Card className="p-4">
