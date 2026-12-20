@@ -108,6 +108,18 @@ describe('fact-checked weekly brief', () => {
     const made = verifyBrief([{ text: 'আদায় ৭৭% হয়েছে।', fields_used: ['collection_rate_pct'] }, { text: 'ক', fields_used: [] }, { text: 'খ', fields_used: [] }], kpi, centres);
     expect(made.reason).toBe('unknown_number');
   });
+
+  it('verifier: week dates and counts of centres are not misread', () => {
+    const kpi = { week_label: '১২–১৭ ডিসেম্বর', collection_rate_pct: 94, collected_bdt: 41500, due_bdt: 44000, support_count: 0, top_support_centre: null, open_cash_gaps: 1, open_conflicts: 2, disaster_centres: [{ code: '02', name_bn: 'চর কুতুবপুর কেন্দ্র ০২' }] };
+    const centres = [{ code: '02', name_bn: 'চর কুতুবপুর কেন্দ্র ০২' }];
+    expect(verifyBrief(templateBrief(kpi), kpi, centres).pass).toBe(true);
+    const llm = verifyBrief([
+      { text: '১২–১৭ ডিসেম্বর সপ্তাহে প্রত্যাশিত ৪৪,০০০ টাকার বিপরীতে ৪১,৫০০ টাকা আদায় হয়েছে।', fields_used: ['due_bdt', 'collected_bdt'] },
+      { text: 'দুর্যোগ-কবলিত কেন্দ্র ০২-এ খোঁজ নিন।', fields_used: ['disaster_centres'] },
+      { text: '১টি নগদ গরমিল ও ২টি দ্বন্দ্ব বাকি।', fields_used: ['open_cash_gaps', 'open_conflicts'] },
+    ], kpi, centres);
+    expect(llm.pass).toBe(true);
+  });
 });
 
 describe('voice entry', () => {

@@ -1,7 +1,8 @@
-# টাকার খবর — TakarKhobor (frontend-only demo demo)
+# টাকার খবর — TakarKhobor (frontend)
 
-A static, frontend-only demo for Round 1. **All data is synthetic and lives in browser memory;
-it resets on reload. There is no server, database or AI in this submission.** Built to
+The TakarKhobor web app. It runs in two modes: **live**, connected to the backend in `../backend`
+(real database, sync, Gemini), and **demo**, a static build where all synthetic data lives in browser
+memory and resets on reload. All data is synthetic in both. Built to
 `plan/TAKARKHOBOR_FRONTEND_DEMO_PLAN.md` (functional spec) and `plan/Organic-demo-websites.pdf`
 (TypeUI Organic visual design system).
 
@@ -10,13 +11,36 @@ it resets on reload. There is no server, database or AI in this submission.** Bu
 ```bash
 cd frontend
 npm install
-npm run dev      # local dev server
+npm run dev      # live mode: talks to the backend through /api (see below)
+npm run dev:demo # offline demo: no server, everything in browser memory
 npm run lint     # ESLint incl. rule-5.3 compliance rules
 npm run test     # Vitest domain unit tests
 npm run build    # static build to dist/
 ```
 
-## Try the core flow in 2 minutes
+## Live mode (connected to the backend)
+
+`npm run dev` reads `.env.development`, which sets `VITE_API_URL=/api`. Vite proxies `/api` to
+`http://localhost:4000` (override with `TAKARKHOBOR_API`). Start the backend first:
+
+```bash
+cd backend && npm run setup && npm start
+```
+
+- **Sign in** at `/login` (or open any officer/manager page). Demo PIN for every account is `123456`:
+  `fo-sirajganj-1` (Rina), `fo-sirajganj-2` (Shapla), `bm-sirajganj` (Abdul Hai),
+  `fo-sunamganj-1` (Mahmuda), `bm-sunamganj` (Nurul Islam).
+- **Same screens, same design.** Screens only use `@/data/repo` and `@/data/hooks`; in live mode
+  `src/data/live/` swaps the repo's reads and writes for API calls. Nothing else changes.
+- **Offline first still holds.** Entries go to an outbox in `localStorage` and sync to
+  `POST /api/sync/collections` when the phone is online; conflicts come back from the server.
+- **Real AI.** Voice entry records audio and sends it to the server (Gemini transcription and
+  parsing, checked by rules). Visit plans, the weekly brief and risk scores also come from the server.
+- **Director panel** (hidden, `?director=1`) still triggers the flood, reminders and the replan run on
+  the server; clock jumps and scripted steps are demo-only, so it hides them in live mode.
+- `npm run build` stays the static demo unless `VITE_API_URL` is set at build time.
+
+## Try the core flow in 2 minutes (offline demo)
 
 1. Open `/` → choose **ফিল্ড কর্মকর্তা**.
 2. Open centre ০১. Open the hidden Director (`?director=1` or hold the logo 3 s) → Network **Offline**.
