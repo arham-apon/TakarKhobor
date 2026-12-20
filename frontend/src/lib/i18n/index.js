@@ -8,6 +8,8 @@ import borrower from '@/lib/i18n/borrower';
 import landing from '@/lib/i18n/landing';
 import ui from '@/lib/i18n/ui';
 import replan from '@/lib/i18n/replan';
+import live, { liveOverrides } from '@/lib/i18n/live';
+import { LIVE } from '@/data/live/config';
 
 // Two-level deep merge so each screen family can own its own dictionary file
 // without touching the shared base dictionaries.
@@ -19,7 +21,7 @@ function merge(base, add) {
   return out;
 }
 
-const families = [officer, manager, borrower, landing, ui, replan];
+const families = [officer, manager, borrower, landing, ui, replan, live, ...(LIVE ? [liveOverrides] : [])];
 const bnAll = families.reduce((acc, f) => merge(acc, f.bn), bn);
 const enAll = families.reduce((acc, f) => merge(acc, f.en), en);
 
