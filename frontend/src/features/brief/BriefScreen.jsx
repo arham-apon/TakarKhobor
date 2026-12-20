@@ -6,6 +6,7 @@ import { Button } from '@/components/Button';
 import { Badge } from '@/components/Badge';
 import { Alert } from '@/components/Alert';
 import { SampleTag, DemoLabel } from '@/components/Labels';
+import { generatorLabel } from '@/data/live/labels';
 import { useBrief, useRepo, useLang } from '@/data/hooks';
 import { toAsciiDigits, formatNumber } from '@/lib/bn';
 
@@ -39,11 +40,12 @@ export function BriefScreen() {
   const generate = async () => {
     setBusy(true);
     setCheck(null);
+    const job = repo.generateBrief();
     for (let i = 0; i < STEPS.length; i += 1) {
       setStep(i);
       await new Promise((r) => setTimeout(r, 650));
     }
-    await repo.generateBrief();
+    await job;
     setStep(-1);
     setBusy(false);
   };
@@ -76,7 +78,8 @@ export function BriefScreen() {
         <Card className="p-5">
           <div className="mb-3 flex flex-wrap items-center gap-2">
             {brief.verified ? <Badge tone="success">{t('manager.verifiedBadge')}</Badge> : <Badge tone="danger">{t('manager.verifyFailed')}</Badge>}
-            <DemoLabel text={t('manager.briefLabel')} />
+            <DemoLabel text={repo.live ? generatorLabel(t, brief?.generator) : t('manager.briefLabel')} />
+            {repo.live && brief.badgeBn && !brief.wrong ? <Badge tone="neutral">{t('live.briefServerBadge', { badge: brief.badgeBn })}</Badge> : null}
           </div>
           <MarkedText text={brief.textBn} wrong={check?.wrong || []} />
           {check && !check.ok ? (
@@ -86,7 +89,7 @@ export function BriefScreen() {
           ) : null}
           <div className="mt-4 flex flex-wrap gap-2">
             <Button variant="secondary" size="sm" onClick={showWrong}>{t('manager.wrongDraft')}</Button>
-            {brief.wrong ? <Button size="sm" onClick={generate}>{t('manager.backToVerified')}</Button> : null}
+            {brief.wrong ? <Button size="sm" onClick={repo.live ? () => { repo.restoreBrief(); setCheck(null); } : generate}>{t('manager.backToVerified')}</Button> : null}
           </div>
         </Card>
       ) : (

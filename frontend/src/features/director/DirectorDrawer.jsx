@@ -65,6 +65,7 @@ export function DirectorDrawer() {
     <Drawer open={open} onClose={() => setOpen(false)} title={t('director.title')}>
       <div className="space-y-6">
         <Alert tone="info">{t('director.hiddenPanel')}</Alert>
+        {repo.live ? <Alert tone="warning">{t('live.directorLive')}</Alert> : null}
 
         <section>
           <h4 className="h6 mb-2">{t('director.network')}</h4>
@@ -78,22 +79,22 @@ export function DirectorDrawer() {
           </div>
         </section>
 
-        <section>
+        {repo.live ? null : <section>
           <h4 className="h6 mb-2">{t('director.clock')}</h4>
           <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="secondary" onClick={() => d.resetClockOnly()}>{t('director.resetClock')}</Button>
             <Button size="sm" variant="secondary" onClick={() => d.jumpEvening()}>{t('director.evening')}</Button>
             <Button size="sm" variant="secondary" onClick={() => d.jumpNextMorning()}>{t('director.nextMorning')}</Button>
           </div>
-        </section>
+        </section>}
 
-        <section>
+        {repo.live ? null : <section>
           <h4 className="h6 mb-2">{t('director.secondOfficer')}</h4>
           <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="secondary" onClick={() => d.shaplaSyncPath2()}>{t('director.shaplaSync')}</Button>
             <Button size="sm" variant="secondary" onClick={() => d.revealNightBurst()}>{t('director.nightBurst')}</Button>
           </div>
-        </section>
+        </section>}
 
         <section>
           <h4 className="h6 mb-2">{t('director.disaster')}</h4>
@@ -140,12 +141,16 @@ export function DirectorDrawer() {
           {genStep >= 0 ? <p className="xs mt-2 text-brand-strong">{[t('replan.stepGather'), t('replan.stepClassify'), t('replan.stepRules'), t('replan.stepBudget')][genStep]}…</p> : null}
           <div className="mt-3">
             <label className="xs block text-muted">{t('replan.ceiling')}: {ceiling}</label>
-            <input type="range" min="1" max="20" value={ceiling} onChange={(e) => useStore.getState().setReplanCeiling(Number(e.target.value))} className="w-full accent-[#8e5e1f]" />
+            <input type="range" min="1" max="20" value={ceiling} disabled={repo.live} onChange={(e) => useStore.getState().setReplanCeiling(Number(e.target.value))} className="w-full accent-[#8e5e1f]" />
           </div>
         </section>
 
         <section className="hairline-t pt-4">
-          <Button variant="danger" block onClick={() => { d.reset(); pushToast({ kind: 'success', textBn: t('director.resetDone') }); }}>{t('director.reset')}</Button>
+          {repo.live ? (
+            <Button variant="secondary" block onClick={async () => { await d.reset(); pushToast({ kind: 'success', textBn: t('live.refreshed') }); }}>{t('live.reload')}</Button>
+          ) : (
+            <Button variant="danger" block onClick={() => { d.reset(); pushToast({ kind: 'success', textBn: t('director.resetDone') }); }}>{t('director.reset')}</Button>
+          )}
         </section>
       </div>
     </Drawer>
