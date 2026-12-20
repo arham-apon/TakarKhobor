@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useStore } from '@/store';
 import { usePersona, useLang } from '@/data/hooks';
 import { Search } from 'lucide-react';
+import { SessionChip } from '@/app/LiveGate';
 
 /** App logo; a 3-second press opens the hidden Demo Director (plan 4.4). */
 export function Logo({ to = '/' }) {
@@ -123,6 +124,7 @@ export function TopNav() {
             <option value="" disabled>{t('nav.home')}…</option>
             {links.map(({ to, label }) => <option key={to} value={to}>{label}</option>)}
           </select>
+          <SessionChip />
           <PersonaSwitcher />
           <LangToggle />
         </div>

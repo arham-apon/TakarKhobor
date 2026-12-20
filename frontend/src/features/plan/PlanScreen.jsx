@@ -8,6 +8,7 @@ import { Alert } from '@/components/Alert';
 import { Select, Textarea } from '@/components/Fields';
 import { PageHeader, Avatar } from '@/components/Display';
 import { SampleTag, DemoLabel } from '@/components/Labels';
+import { generatorLabel } from '@/data/live/labels';
 import {
   useRepo, usePlan, useDisasterCentreIds, useEffectiveNetwork, useCentres,
   useBorrowers, useDemoNow, useLang, useProposals,
@@ -52,7 +53,7 @@ function ReplanVerifyRow({ proposal, repo, t }) {
         size="sm"
         className="mt-2"
         disabled={proposal.status === 'field_verified'}
-        onClick={() => repo.verifyProposal(proposal.id, t(`replan.${reasons.find(([id]) => id === reason)[1]}`), note)}
+        onClick={() => repo.verifyProposal(proposal.id, repo.live ? reason : t(`replan.${reasons.find(([id]) => id === reason)[1]}`), note)}
       >
         <Check size={14} /> {proposal.status === 'field_verified' ? t('replan.status_field_verified') : t('replan.verified')}
       </Button>
@@ -215,7 +216,7 @@ export function PlanScreen() {
         <div className="space-y-4">
           <Card className="p-4">
             <div className="flex flex-wrap items-center gap-2">
-              <DemoLabel text={t('officer.planLabel')} />
+              <DemoLabel text={repo.live ? generatorLabel(t, plan.generator) : t('officer.planLabel')} />
               {plan.status === 'approved' ? (
                 <Badge tone="success">{t('common.approved')}, {formatTime(plan.approvedAt, lang)}</Badge>
               ) : (

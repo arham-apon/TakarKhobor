@@ -7,7 +7,7 @@ import { toAsciiDigits } from '../lib/bn.js';
 import { clock } from '../lib/clock.js';
 import { addDays } from '../lib/dates.js';
 import { errors } from '../lib/errors.js';
-import { borrowerByCode, borrowerByToken, getBranch } from '../repos/directory.js';
+import { borrowerByCode, borrowerByToken, borrowerBranch, getBorrower, getBranch } from '../repos/directory.js';
 import { activeLoanOfBorrower, loadLoanBundle, loadLoanBundles } from '../repos/loans.js';
 import { getMessage, insertMessage, setMessageAudio, disastersOfBranch } from '../repos/ops.js';
 import { disasterIndex, stateOf } from './portfolio.js';
@@ -17,7 +17,7 @@ import { disasterIndex, stateOf } from './portfolio.js';
 const STATUS_BN = { paid: 'পরিশোধিত', partial: 'আংশিক', missed: 'বকেয়া', paused: 'বিরতি', reduced: 'কমানো কিস্তি', upcoming: 'আসন্ন', pending: 'আজ' };
 
 export async function passbookByToken(app, token) {
-  if (!/^[A-Z2-9]{16}$/.test(token)) throw errors.notFound('Passbook', 'পাসবই খুঁজে পাওয়া যায়নি।');
+  if (!/^[A-Z0-9]{16}$/.test(token)) throw errors.notFound('Passbook', 'পাসবই খুঁজে পাওয়া যায়নি।');
   const b = await borrowerByToken(app.db, token);
   if (!b) throw errors.notFound('Passbook', 'পাসবই খুঁজে পাওয়া যায়নি।');
   return buildPassbook(app, b);
@@ -201,4 +201,13 @@ export async function inboundSms(app, { from_msisdn, body }) {
     const outbound = await insertMessage(q, { borrower_id: borrower?.id ?? null, branch_id: branchId, channel: 'sms', direction: 'outbound', template_code: code, body_bn: reply, to_msisdn: from_msisdn });
     return { matched: code === 'BALANCE_REPLY', template_code: code, reply_bn: reply, inbound_id: inbound?.id, outbound_id: outbound?.id };
   });
+}
+
+/** Simulator helper for staff: the reply goes to the chosen borrower's own number (never shown). */
+export async function inboundSmsAsBorrower(app, user, { borrower_id, body }) {
+  const b = await getBorrower(app.db, borrower_id);
+  const branch = b ? await borrowerBranch(app.db, b.id) : null;
+  if (!b || !branch || branch.branch_id !== user.branch_id) throw errors.notFound('Borrower');
+  if (!b.phone_msisdn) throw errors.unprocessable('NO_PHONE', 'This member has no phone on file.', 'এই সদস্যের কোনো ফোন নম্বর নেই।');
+  return inboundSms(app, { from_msisdn: b.phone_msisdn, body });
 }

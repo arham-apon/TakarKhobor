@@ -184,6 +184,22 @@ export const useStore = create((set, get) => ({
     set((s) => ({ entryTimings: [...s.entryTimings, ms] }));
   },
 
+  /* ---- live mode (real API) ---- */
+  live: { status: 'idle', error: null, role: null, loadedAt: null, dashboard: null, radarMeta: null, budget: null, passbooks: {}, busy: {} },
+  /** Replace whole slices with server data (live mode only). */
+  hydrate(patch) {
+    set((s) => ({ ...bump(s), ...patch }));
+  },
+  setLive(patch) {
+    set((s) => ({ ...bump(s), live: { ...s.live, ...patch } }));
+  },
+  patchServerSide(patch) {
+    set((s) => ({ ...bump(s), serverSide: { ...s.serverSide, ...patch } }));
+  },
+  patchPhone(phoneId, patch) {
+    set((s) => ({ ...bump(s), phones: { ...s.phones, [phoneId]: { ...s.phones[phoneId], ...patch } } }));
+  },
+
   /* ---- reset ---- */
   resetAll() {
     set(() => ({ ...buildInitialState() }));

@@ -122,13 +122,15 @@ Roles: **O** = officer, **M** = manager, **P** = public, **C** = `x-cron-secret`
 | | |
 |---|---|
 | Auth & health | `POST /api/auth/login` P · `GET /api/health` P · `GET /api/health/ready` P |
-| Officer | `GET /api/bootstrap/officer` · `POST /api/sync/collections` · `POST /api/voice/transcribe` (multipart `audio`, `centre_id`) · `POST /api/voice/parse` · `POST /api/voice/recheck` · `POST /api/cash-reconciliations` · `GET /api/visit-plans/today` · `POST /api/visit-plans/generate` · `POST /api/visit-plans/:threadId/resume` · `POST /api/replan/proposals/:id/verify` |
+| Officer | `GET /api/bootstrap/officer` (`?full=1` adds every branch centre) · `POST /api/sync/collections` · `POST /api/voice/transcribe` (multipart `audio`, `centre_id`) · `POST /api/voice/parse` · `POST /api/voice/recheck` · `POST /api/cash-reconciliations` · `GET /api/visit-plans/today` · `POST /api/visit-plans/generate` · `POST /api/visit-plans/:threadId/resume` · `POST /api/replan/proposals/:id/verify` |
 | Borrower (public) | `GET /api/passbook/:token` · `POST /api/passbook/lookup` · `POST /api/sms/inbound-sim` |
-| Messages | `GET /api/messages/simulated` O/M · `GET /api/messages/:id/audio` O/M · `POST /api/reminders/dispatch-due` M/C |
-| Manager | `POST /api/loans` · `POST /api/ledger/corrections` · `GET /api/risk/radar` · `GET /api/entry-guard/flags` · `POST /api/entry-guard/flags/:id/review` · `GET /api/conflicts` · `POST /api/conflicts/:id/resolve` · `GET /api/dashboard/summary` · `GET /api/reports/monthly.csv?month=YYYY-MM` · `POST /api/briefs/weekly/generate` · `GET /api/briefs/latest` |
+| Messages | `GET /api/messages/simulated` O/M · `GET /api/messages/:id/audio` O/M · `POST /api/sms/inbound-sim/as-borrower` O/M (`{borrower_id, body}`, uses the member's own number server-side) · `POST /api/reminders/dispatch-due` M/C |
+| Manager | `GET /api/bootstrap/manager` · `POST /api/loans` · `POST /api/ledger/corrections` · `GET /api/risk/radar` · `GET /api/entry-guard/flags` · `POST /api/entry-guard/flags/:id/review` · `GET /api/conflicts` · `POST /api/conflicts/:id/resolve` · `GET /api/dashboard/summary` · `GET /api/reports/monthly.csv?month=YYYY-MM` · `POST /api/briefs/weekly/generate` · `GET /api/briefs/latest` |
 | Disaster Mode | `GET /api/disasters` · `POST /api/disasters` · `POST /api/disasters/:id/end` · `POST /api/disasters/simulate-feed` · `GET /api/disasters/pause-suggestions` · `POST /api/schedule-amendments/disaster-hold` |
 | Kisti Sahayak | `GET /api/replan/proposals` · `POST /api/replan/proposals/generate` M/C · `POST /api/replan/proposals/:id/decide` · `GET /api/replan/budget` · `POST /api/replan/liquidity` · `POST /api/schedule-amendments/:id/revoke` |
 | Admin | `POST /api/admin/demo-reset` (manager + `DEMO_RESET_SECRET`) · `GET /api/meta/ai-usage` |
+
+Both bootstrap packs include each loan's `amendments` (pauses, step-downs, revocations), so a client can rebuild the effective schedule offline.
 
 Example:
 
@@ -143,4 +145,5 @@ Invoke-RestMethod http://localhost:4000/api/risk/radar?limit=5 -Headers @{ Autho
 - **Synthetic data:**
   - Sirajganj comes from the frontend fixtures. The fixtures reuse 12 passbook codes, so later holders get `TK495x` codes.
   - Sunamganj is generated, with a historical haor flood and planted ledger errors for Entry Guard to find.
+- **Sample passbook link:** borrower `b-01-03` keeps the fixed token `T0103K7Q2M9X4T10`, the same link the frontend's landing page uses. Every other token is random.
 - **Single process:** PGlite serialises transactions, which is fine for a demo. Use `DATABASE_URL` for anything multi-user.

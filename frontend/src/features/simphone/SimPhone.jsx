@@ -8,7 +8,7 @@ import { Button } from '@/components/Button';
 import { Field, Input, Select } from '@/components/Fields';
 import { SampleTag } from '@/components/Labels';
 import { EmptyState } from '@/components/Display';
-import { AudioPlayer } from '@/components/Media';
+import { MessageAudio } from '@/features/messages/MessageAudio';
 
 /** Inbox kind → dictionary key under borrower.* (plan 6.3). */
 const KIND_KEY = {
@@ -89,11 +89,7 @@ export function SimPhone() {
                 </div>
                 <p className="body-lg mt-2 text-ink">{openMsg.textBn}</p>
                 {openMsg.channel === 'voice' ? (
-                  openMsg.audio ? (
-                    <div className="mt-3"><AudioPlayer src={openMsg.audio} label={t('borrower.audioLabel')} /></div>
-                  ) : (
-                    <p className="xs mt-2 text-muted">{t('borrower.audioOnlyTwo')}</p>
-                  )
+                  <MessageAudio key={openMsg.id} message={openMsg} fallback={<p className="xs mt-2 text-muted">{t('borrower.audioOnlyTwo')}</p>} />
                 ) : null}
                 <p className="xs mt-3 text-muted">{t('common.simulatedSms')}</p>
               </div>

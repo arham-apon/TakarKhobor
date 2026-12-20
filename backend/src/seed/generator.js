@@ -17,6 +17,10 @@ import { addDays, weekStart, dhakaMoment, jsToBdWeekday, diffDays } from '../lib
 import { computeLoanTerms } from '../domain/schedule.js';
 import { nameSearchKeys } from '../domain/names.js';
 
+/** The showcase member's public passbook link stays stable (the frontend's sample-passbook link uses it). */
+const SHOWCASE_TOKENS = { 'b-01-03': 'T0103K7Q2M9X4T10' };
+const showcaseToken = (ref, fallback) => SHOWCASE_TOKENS[ref] ?? fallback;
+
 export const RANDOM_SEED = 2026;
 export const WINDOW_WEEKS = 26;
 const RATE = 0.11;
@@ -262,7 +266,7 @@ export function generateDataset({ anchor, seed = RANDOM_SEED }) {
       phone_type: phoneType,
       message_pref: fb.messagePref,
       passbook_code: uniqueCode(fb.passbookCode),
-      passbook_token: randomToken(16, tokenRng.next),
+      passbook_token: showcaseToken(fb.id, randomToken(16, tokenRng.next)),
       member_since: fb.memberSince,
     });
     // last meeting strictly before the anchor is pattern position 12

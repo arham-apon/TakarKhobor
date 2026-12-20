@@ -43,7 +43,7 @@ export function ReplanScreen() {
       <PageHeader
         title={t('replan.title')}
         sub={t('replan.sub')}
-        tag={<><SampleTag /><DemoLabel text={t('replan.aiLabel')} /></>}
+        tag={<><SampleTag /><DemoLabel text={repo.live ? t('live.replanLabel') : t('replan.aiLabel')} /></>}
         actions={<Button onClick={() => repo.generateProposals()}>{t('replan.generate')}</Button>}
       />
 
@@ -119,7 +119,17 @@ export function ReplanScreen() {
           <table className="tbl mt-2">
             <thead><tr><th>{t('replan.week')}</th><th>{t('replan.before')}</th><th>{t('replan.after')}</th></tr></thead>
             <tbody>
-              {Array.from({ length: 8 }, (_, i) => {
+              {repo.live && open.previewAfter?.length ? open.previewAfter.slice(0, 8).map((a) => {
+                // live: the server's own before/after preview for this proposal
+                const before = open.previewBefore.find((x) => x.week_no === a.week_no);
+                return (
+                  <tr key={a.week_no}>
+                    <td>{formatNumber(a.week_no, lang)}</td>
+                    <td>{formatMoney(before ? before.amount_bdt : dueForWeek(repo.schedule(open.borrowerId), a.week_no), lang)}</td>
+                    <td>{formatMoney(a.amount_bdt, lang)}</td>
+                  </tr>
+                );
+              }) : Array.from({ length: 8 }, (_, i) => {
                 const w = open.option ? (open.option.startWeek ?? open.option.weeks?.[0] ?? repo.currentWeek(open.borrowerId)) : repo.currentWeek(open.borrowerId);
                 const wk = w + i;
                 const orig = repo.schedule(open.borrowerId);

@@ -3,10 +3,18 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath } from 'node:url';
 
-// TakarKhobor mockup — static frontend build only (rule 5.3).
-// No server code, no functions folder, no proxy: the app never makes network calls.
+// TakarKhobor frontend. With VITE_API_URL set (see .env.development) the app talks to the
+// TakarKhobor API; without it (`npm run dev:demo`, static build) it is the self-contained demo.
+// In development /api is proxied to the backend so the browser stays same-origin.
+const API_TARGET = process.env.TAKARKHOBOR_API || 'http://localhost:4000';
+
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  server: {
+    proxy: {
+      '/api': { target: API_TARGET, changeOrigin: true },
+    },
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

@@ -23,8 +23,8 @@ export function ReportsScreen() {
   const rows = useMemo(() => repo.csvRows(month), [repo, month, rev]);
 
   const download = () => {
-    const n = repo.exportCsv(month);
-    setLastCount(n);
+    // live mode downloads the server's CSV (async); the demo builds it in the browser
+    Promise.resolve(repo.exportCsv(month)).then(setLastCount);
   };
 
   return (

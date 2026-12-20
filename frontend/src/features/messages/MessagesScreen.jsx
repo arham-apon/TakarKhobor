@@ -5,7 +5,7 @@ import { Card } from '@/components/Card';
 import { Badge, Chip } from '@/components/Badge';
 import { Select } from '@/components/Fields';
 import { SearchInput } from '@/components/Chrome';
-import { AudioPlayer } from '@/components/Media';
+import { MessageAudio } from '@/features/messages/MessageAudio';
 import { SampleTag } from '@/components/Labels';
 import { Alert } from '@/components/Alert';
 import { useMessages, useCentres, useReference, useLang } from '@/data/hooks';
@@ -87,7 +87,7 @@ export function MessagesScreen() {
           <p className="xs mt-2 text-muted">
             {openedName} · {formatDateTime(opened.createdAt, lang)}
           </p>
-          {opened.audio ? <div className="mt-3"><AudioPlayer src={opened.audio} label={t('borrower.audioLabel')} /></div> : null}
+          <MessageAudio key={opened.id} message={opened} />
         </Card>
       ) : null}
 
@@ -107,7 +107,7 @@ export function MessagesScreen() {
                   <td className="max-w-md truncate text-body">{m.textBn}</td>
                   <td>
                     {m.channel === 'slip' ? <Badge tone="neutral">{t('borrower.noPhone')}</Badge>
-                      : m.channel === 'voice' ? <Badge tone="brand">{t('manager.kindVoice')} {m.audio ? '▶' : ''}</Badge>
+                      : m.channel === 'voice' ? <Badge tone="brand">{t('manager.kindVoice')} {m.audio || m.hasAudio ? '▶' : ''}</Badge>
                         : <Badge tone="outline">SMS</Badge>}
                   </td>
                 </tr>

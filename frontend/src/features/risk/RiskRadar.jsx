@@ -8,8 +8,8 @@ import { SampleTag } from '@/components/Labels';
 import { PageHeader, ProgressBar, EmptyState } from '@/components/Display';
 import { Button } from '@/components/Button';
 import { Select } from '@/components/Fields';
-import { useRiskList, useCentres, useDisasterCentreIds, useLang, useProposals } from '@/data/hooks';
-import { formatMoney, formatDate, formatNumber, toAsciiDigits } from '@/lib/bn';
+import { useRiskList, useCentres, useDisasterCentreIds, useLang, useProposals, useRepo } from '@/data/hooks';
+import { formatMoney, formatDate, formatNumber, toAsciiDigits, toBnDigits } from '@/lib/bn';
 
 /** Seven model contributions; labels live in the manager dictionary (plan 7.2 step 5). */
 const CONTRIBUTIONS = [
@@ -100,7 +100,43 @@ function RiskRow({ row, lang, t, centreNumber }) {
   );
 }
 
+/** Live mode: the server's own back-test of the risk model against the simple rule. */
+function LiveBenchmark({ meta, lang, t }) {
+  const b = meta?.benchmark;
+  if (!b) return <Card className="p-4"><p className="xs text-muted">{t('live.noBenchmark')}</p></Card>;
+  const pct = (v) => (v == null ? '—' : `${formatNumber(Math.round(v * 1000) / 10, lang)}%`);
+  const rows = [
+    ['precision@10', b.model?.precision_at_10, b.baseline?.precision_at_10],
+    [t('live.benchPrecision'), b.model?.precision_at_support, b.baseline?.precision],
+    [t('live.benchRecall'), b.model?.recall_at_support, b.baseline?.recall],
+  ];
+  return (
+    <Card className="p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="xs text-muted">{t('live.benchmarkLive')}</p>
+        {meta.model ? <Badge tone="teal">{meta.model.version}</Badge> : null}
+      </div>
+      <div className="mt-3 grid gap-3 sm:grid-cols-3">
+        {rows.map(([label, m, base]) => (
+          <div key={label} className="rounded-md bg-control p-3">
+            <p className="xs text-muted">{label}</p>
+            <p className="sm mt-1 text-ink">
+              {t('manager.model')} <strong>{pct(m)}</strong>{' · '}{t('manager.baseline')} {pct(base)}
+            </p>
+          </div>
+        ))}
+      </div>
+      <p className="xs mt-2 text-muted">
+        {t('manager.baselineRule')} «{b.baseline?.rule || t('manager.baselineRuleText')}»
+        {b.model?.roc_auc != null ? ` · ROC AUC ${lang === 'bn' ? toBnDigits(b.model.roc_auc.toFixed(2)) : b.model.roc_auc.toFixed(2)}` : ''}
+      </p>
+      {b.honest_summary && lang === 'en' ? <p className="xs mt-1 text-body">{b.honest_summary}</p> : null}
+    </Card>
+  );
+}
+
 export function RiskRadar() {
+  const repo = useRepo();
   const { t } = useTranslation();
   const lang = useLang();
   const bn = lang === 'bn';
@@ -135,8 +171,9 @@ export function RiskRadar() {
     <div>
       <PageHeader title={t('manager.riskTitle')} sub={t('manager.riskNote')} tag={<SampleTag />} />
 
+      {repo.live ? <LiveBenchmark meta={repo.riskMeta()} lang={lang} t={t} /> : null}
       {/* Benchmark strip — hardcoded EXAMPLES, never presented as real results (plan 7.2 step 2). */}
-      <Card className="p-4">
+      {repo.live ? null : <Card className="p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="xs text-muted">{t('manager.benchmarkNote')}</p>
           <Badge tone="outline">{t('common.example')}</Badge>
@@ -162,7 +199,7 @@ export function RiskRadar() {
         <p className="xs mt-2 text-muted">
           {t('manager.baselineRule')} «{t('manager.baselineRuleText')}»
         </p>
-      </Card>
+      </Card>}
 
       {/* Filters: centre, band, disaster area. */}
       <div className="mt-3 flex flex-wrap items-center gap-2">

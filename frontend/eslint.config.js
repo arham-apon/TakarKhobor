@@ -122,6 +122,13 @@ export default [
     },
   },
   {
+    // Live mode (VITE_API_URL set): only the API client layer may use the network and storage.
+    files: ['src/data/live/**/*.js'],
+    rules: {
+      'no-restricted-globals': ['error', ...restrictedGlobals.filter((g) => !['fetch', 'localStorage'].includes(g.name))],
+    },
+  },
+  {
     files: ['*.config.js', 'src/**/__tests__/**/*.{js,jsx}'],
     languageOptions: { globals: { ...globals.node } },
     rules: {

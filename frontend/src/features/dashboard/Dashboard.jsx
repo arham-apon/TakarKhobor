@@ -258,9 +258,13 @@ export function Dashboard() {
                       </p>
                     </div>
                     <div className="text-right">
-                      <Badge tone={short ? 'danger' : 'warning'}>
-                        {formatMoney(Math.abs(c.varianceServer), lang)} {short ? t('manager.short') : t('manager.over')}
-                      </Badge>
+                      {c.varianceServer === 0 && c.expectedPhone != null ? (
+                        <Badge tone="neutral">{t('live.gapPhoneOnly', { amount: formatMoney(Math.abs(c.counted - c.expectedPhone), lang) })}</Badge>
+                      ) : (
+                        <Badge tone={short ? 'danger' : 'warning'}>
+                          {formatMoney(Math.abs(c.varianceServer), lang)} {short ? t('manager.short') : t('manager.over')}
+                        </Badge>
+                      )}
                       <p className="xs mt-1 text-muted">{GAP_REASON_KEYS[c.explainBn] ? t(GAP_REASON_KEYS[c.explainBn]) : c.explainBn}</p>
                     </div>
                   </li>

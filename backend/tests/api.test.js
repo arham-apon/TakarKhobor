@@ -231,3 +231,16 @@ describe('cron-protected jobs', () => {
     expect(res.status).toBe(401);
   });
 });
+
+describe('disaster holds', () => {
+  it('after a hold adds tail weeks, budget and dashboard still compute', async () => {
+    const centre = await t.db.one(`SELECT id FROM centres WHERE ref = 'c-02'`);
+    const created = await t.api('post', '/disasters', { as: 'bm-sirajganj', body: { centre_ids: [centre.id], kind: 'flood' } });
+    expect(created.status).toBe(201);
+    const loan = await t.db.one(`SELECT l.id FROM loans l JOIN borrowers b ON b.id = l.borrower_id WHERE b.centre_id = $1 AND l.status = 'active' LIMIT 1`, [centre.id]);
+    const hold = await t.api('post', '/schedule-amendments/disaster-hold', { as: 'bm-sirajganj', body: { holds: [{ loan_id: loan.id, weeks: 2 }] } });
+    expect(hold.status).toBe(201);
+    expect((await t.api('get', '/replan/budget', { as: 'bm-sirajganj' })).status).toBe(200);
+    expect((await t.api('get', '/dashboard/summary', { as: 'bm-sirajganj' })).status).toBe(200);
+  });
+});

@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { LiveGate } from '@/app/LiveGate';
 import { LayoutDashboard, Radar, ShieldCheck, GitCompare, FileText, CloudRain, MessageSquare, Download, HeartHandshake } from 'lucide-react';
 
 
@@ -17,6 +18,7 @@ export function ManagerLayout() {
     { to: '/manager/replan', label: t('replan.title'), Icon: HeartHandshake },
   ];
   return (
+    <LiveGate role="manager">
     <div>
       <div className="mx-auto flex max-w-[1400px] gap-6 px-4 py-6">
         <aside className="no-print hidden w-56 shrink-0 md:block">
@@ -45,5 +47,6 @@ export function ManagerLayout() {
         </main>
       </div>
     </div>
+    </LiveGate>
   );
 }

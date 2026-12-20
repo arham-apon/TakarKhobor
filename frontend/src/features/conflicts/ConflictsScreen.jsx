@@ -50,7 +50,8 @@ function ConflictCard({ conflict }) {
     const u = reference.userById[id];
     return u ? (bn ? u.nameBn : u.nameEn) : id;
   };
-  const weeks = account ? account.weeks.slice(-6) : [];
+  const currentWeek = repo.currentWeek(conflict.borrowerId) || conflict.week;
+  const weeks = account ? account.weeks.filter((w) => w.week <= Math.max(currentWeek, conflict.week)).slice(-6) : [];
   const todaysCash = cashRecords.filter(
     (c) => c.dayISO === todayIso
       && (c.officerId === conflict.committedOfficerId || c.officerId === conflict.incomingOfficerId),

@@ -25,6 +25,8 @@ import { DisasterScreen } from '@/features/disaster/DisasterScreen';
 import { MessagesScreen } from '@/features/messages/MessagesScreen';
 import { ReportsScreen } from '@/features/reports/ReportsScreen';
 import { ReplanScreen } from '@/features/replan/ReplanScreen';
+import { Login } from '@/features/auth/Login';
+import { LiveGate } from '@/app/LiveGate';
 
 export function AppRoutes() {
   return (
@@ -32,6 +34,7 @@ export function AppRoutes() {
           <Route element={<RootShell />}>
             <Route path="/" element={<Landing />} />
             <Route path="/about-mockup" element={<About />} />
+            <Route path="/login" element={<Login />} />
             <Route element={<OfficerLayout />}>
               <Route path="/officer" element={<Today />} />
               <Route path="/officer/centre/:centreId" element={<CollectionGrid />} />
@@ -55,7 +58,7 @@ export function AppRoutes() {
               <Route path="/p/:token" element={<Passbook />} />
               <Route path="/p/:token/print" element={<PrintSlip />} />
             </Route>
-            <Route path="/sim/phone" element={<SimPhone />} />
+            <Route path="/sim/phone" element={<LiveGate role="any"><SimPhone /></LiveGate>} />
             <Route path="*" element={<NotFound />} />
           </Route>
     </Routes>

@@ -23,7 +23,10 @@ export function PrintSlip() {
   const { t } = useTranslation();
   const lang = useLang();
 
-  if (!data) {
+  if (data === undefined) {
+    return <p className="body-lg py-12 text-center text-muted" role="status">{t('live.passbookLoading')}</p>;
+  }
+  if (!data || data.error) {
     return (
       <div className="body-lg py-12 text-center">
         <p className="h3">{t('borrower.notFoundTitle')}</p>
@@ -34,8 +37,8 @@ export function PrintSlip() {
   }
 
   const { borrower, account, schedule } = data;
-  const centre = repo.reference().centreById[borrower.centreId];
-  const currentWeek = repo.currentWeek(borrower.id);
+  const centre = data.centre || repo.reference().centreById[borrower.centreId];
+  const currentWeek = data.currentWeek ?? repo.currentWeek(borrower.id);
   const last8 = account.weeks.filter((w) => w.week <= currentWeek).slice(-8);
   const origin = typeof window === 'undefined' ? '' : window.location.origin;
   const qrValue = origin + repo.qrUrl(token);

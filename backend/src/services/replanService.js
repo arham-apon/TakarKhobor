@@ -96,8 +96,9 @@ function committedCost(bundles, asOf, weekKeys) {
   const out = Object.fromEntries(weekKeys.map((k) => [k, 0]));
   for (const b of bundles) {
     for (const w of b.state.weeks) {
+      if (w.tail || !w.original_due_date) continue; // tail weeks added by a pause have no original slot
       const k = weekStart(w.original_due_date);
-      if (!(k in out) || w.tail) continue;
+      if (!(k in out)) continue;
       if (w.paused && w.pause_type === 'deferral_voucher') out[k] += w.original_amount;
       if (w.reduced) out[k] += w.original_amount - w.amount;
     }
@@ -124,7 +125,7 @@ export async function computeBudget(q, app, branchId, asOf, pf = null) {
   });
   // disaster holds are shown separately and never count against the routine ceiling
   let disasterHeld = 0;
-  for (const b of portfolio.bundles) for (const w of b.state.weeks) if (w.paused && w.pause_type === 'disaster_hold' && keys.includes(weekStart(w.original_due_date))) disasterHeld += w.original_amount;
+  for (const b of portfolio.bundles) for (const w of b.state.weeks) if (w.paused && w.pause_type === 'disaster_hold' && w.original_due_date && keys.includes(weekStart(w.original_due_date))) disasterHeld += w.original_amount;
   const liq = await latestLiquidity(q, branchId);
   const savings = totalSavings(portfolio.bundles);
   const floor = Math.ceil((savings * app.cfg.MRA_LIQUIDITY_RESERVE_PCT) / 100);

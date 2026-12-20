@@ -5,6 +5,7 @@ import { NetworkChip } from '@/components/NetworkChip';
 import { useUnsyncedCount } from '@/data/hooks';
 import { useStore } from '@/store';
 import { toBnDigits } from '@/lib/bn';
+import { LiveGate } from '@/app/LiveGate';
 
 export function OfficerLayout() {
   const { t } = useTranslation();
@@ -17,6 +18,7 @@ export function OfficerLayout() {
     { to: '/officer/plan', label: t('nav.plan'), Icon: Map },
   ];
   return (
+    <LiveGate role="officer">
     <div className="pb-20">
       <div className="no-print hairline-b bg-card">
         <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-2 px-4 py-2">
@@ -47,5 +49,6 @@ export function OfficerLayout() {
         </div>
       </nav>
     </div>
+    </LiveGate>
   );
 }

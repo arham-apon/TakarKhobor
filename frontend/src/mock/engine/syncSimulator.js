@@ -114,7 +114,14 @@ function serverAccept(phoneId, item) {
   useStore.getState().markScript('entrySynced');
 }
 
+/** Live mode swaps the simulator for the real sync worker (src/data/live/outbox.js). */
+let driver = null;
+export function setSyncDriver(fn) {
+  driver = fn;
+}
+
 export async function runSync(phoneId = 'rina') {
+  if (driver) return driver(phoneId);
   if (running) return;
   const s0 = useStore.getState();
   if (!isOnline(s0.network)) return;
