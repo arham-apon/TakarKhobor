@@ -27,7 +27,10 @@ export function Passbook() {
   const lang = useLang();
   const [qrValue, setQrValue] = useState('');
 
-  if (!data) {
+  if (data === undefined) {
+    return <p className="body-lg py-12 text-center text-muted" role="status">{t('live.passbookLoading')}</p>;
+  }
+  if (!data || data.error) {
     return (
       <div className="body-lg py-12 text-center">
         <p className="h3">{t('borrower.notFoundTitle')}</p>
@@ -38,11 +41,11 @@ export function Passbook() {
   }
 
   const { borrower, account, schedule, events, snapshotInfo } = data;
-  const centre = repo.reference().centreById[borrower.centreId];
-  const currentWeek = repo.currentWeek(borrower.id);
+  const centre = data.centre || repo.reference().centreById[borrower.centreId];
+  const currentWeek = data.currentWeek ?? repo.currentWeek(borrower.id);
   const weeks = account.weeks.filter((w) => w.week <= currentWeek);
   const originalSchedule = schedule;
-  const replanned = repo.effectiveSchedule(borrower.id).replanned || repo.pausedWeeks(borrower.id).length > 0;
+  const replanned = data.pausedWeeks ? Boolean(data.replanNote) || data.pausedWeeks.length > 0 : repo.effectiveSchedule(borrower.id).replanned || repo.pausedWeeks(borrower.id).length > 0;
   const savings = events.filter((e) => e.type === 'savings_deposit');
   const lastUpdated = events.reduce((m, e) => (e.recordedAt > m ? e.recordedAt : m), events[0]?.recordedAt || '');
 

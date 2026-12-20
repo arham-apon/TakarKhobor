@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useRepo } from '@/data/hooks';
+import { useRepo, useLang } from '@/data/hooks';
+import { errorText } from '@/data/live/api';
 import { toAsciiDigits } from '@/lib/bn';
 import { Card } from '@/components/Card';
 import { Button } from '@/components/Button';
@@ -17,13 +18,24 @@ export function Lookup() {
   const { t } = useTranslation();
   const repo = useRepo();
   const navigate = useNavigate();
+  const lang = useLang();
   const [code, setCode] = useState('');
   const [last4, setLast4] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    const b = repo.lookup(toAsciiDigits(code).trim(), toAsciiDigits(last4).trim());
-    if (b) navigate(`/p/${b.passbookToken}`);
+    setError('');
+    setBusy(true);
+    try {
+      const b = await repo.lookup(toAsciiDigits(code).trim(), toAsciiDigits(last4).trim());
+      if (b) navigate(`/p/${b.passbookToken}`);
+    } catch (err) {
+      setError(err.status === 404 || err.status === 400 || err.status === 422 ? t('live.lookupWrong') : errorText(err, lang));
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -33,9 +45,11 @@ export function Lookup() {
         <SampleTag />
       </div>
 
-      <Alert tone="info">
-        {t('borrower.lookupDemoHint1')} <strong>abc / abc</strong>{t('borrower.lookupDemoHint2')}
-      </Alert>
+      {repo.live ? null : (
+        <Alert tone="info">
+          {t('borrower.lookupDemoHint1')} <strong>abc / abc</strong>{t('borrower.lookupDemoHint2')}
+        </Alert>
+      )}
 
       <Card className="p-5">
         <form onSubmit={submit} className="space-y-3">
@@ -55,7 +69,8 @@ export function Lookup() {
               autoComplete="off"
             />
           </Field>
-          <Button type="submit" block>{t('borrower.lookupOpen')}</Button>
+          {error ? <Alert tone="danger">{error}</Alert> : null}
+          <Button type="submit" block disabled={busy}>{t('borrower.lookupOpen')}</Button>
         </form>
       </Card>
 
